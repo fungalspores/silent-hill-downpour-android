@@ -83,4 +83,6 @@
     <string name="target_fps_30">30 FPS — максимальное разрешение, при котором держится 30 (рекомендуется)</string>
     <string name="target_fps_60">60 FPS — разрешение падает сильнее ради 60</string>
     <string name="target_fps_sub">Динамическое разрешение: 3D рендерится на максимальном разрешении, при котором держится цель, автоматически.</string>
+    <string name="made_by">Порт: %1$s</string>
+    <string name="support">Поддержать разработку</string>
 </resources>

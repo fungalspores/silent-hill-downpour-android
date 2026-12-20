@@ -274,6 +274,25 @@ public class LauncherActivity extends LocaleHelper.LocalizedActivity {
         gpu.setPadding(0, 28, 0, 0);
         root.addView(gpu);
 
+        // author / support line — small, tappable, out of the way
+        LinearLayout foot = new LinearLayout(this);
+        foot.setOrientation(LinearLayout.HORIZONTAL);
+        foot.setPadding(0, 36, 0, 0);
+        root.addView(foot);
+        TextView tg = new TextView(this);
+        tg.setText("💬 " + getString(R.string.made_by, "t.me/FSpores"));
+        tg.setTextSize(12);
+        tg.setTextColor(0xFF6AA8F0);
+        tg.setPadding(0, 0, 32, 0);
+        tg.setOnClickListener(v -> openUrl("https://t.me/FSpores"));
+        foot.addView(tg);
+        TextView dn = new TextView(this);
+        dn.setText("💜 " + getString(R.string.support));
+        dn.setTextSize(12);
+        dn.setTextColor(0xFFBB86FC);
+        dn.setOnClickListener(v -> openUrl("https://web.tribute.tg/d/Wtb"));
+        foot.addView(dn);
+
         return scroll;
     }
 
@@ -475,6 +494,14 @@ public class LauncherActivity extends LocaleHelper.LocalizedActivity {
         runOnUiThread(() -> {
             if (tv != null) tv.setText(s);
         });
+    }
+
+    private void openUrl(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Exception e) {
+            Toast.makeText(this, url, Toast.LENGTH_LONG).show();
+        }
     }
 
     private static LinearLayout.LayoutParams match() {

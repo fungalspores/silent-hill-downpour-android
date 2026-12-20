@@ -83,4 +83,6 @@
     <string name="target_fps_30">30 FPS — maximum resolution that holds 30 (recommended)</string>
     <string name="target_fps_60">60 FPS — resolution drops further to hold 60</string>
     <string name="target_fps_sub">Dynamic resolution: the 3D picture is rendered at the highest resolution that keeps the target, automatically.</string>
+    <string name="made_by">Port by %1$s</string>
+    <string name="support">Support the development</string>
 </resources>
