@@ -1,0 +1,10 @@
+.DS_Store
+*.o
+*.so
+*.apk
+*.orig
+*.rej
+*.xex
+*.iso
+*.a
+out/

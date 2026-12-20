@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Silent Hill: Downpour</string>
+
+    <!-- Launcher -->
+    <string name="subtitle">Downpour · native port (ReXGlue)</string>
+    <string name="status_ready_driver">Game ready · driver: %1$s</string>
+    <string name="status_ready_system">Game ready · system Vulkan</string>
+    <string name="status_missing">Game files not found — import the ISO</string>
+    <string name="play">▶  PLAY</string>
+    <string name="import_iso">⬇  Import ISO (Xbox 360)</string>
+    <string name="drivers">🛠  Vulkan drivers</string>
+    <string name="graphics">🎚  Graphics</string>
+    <string name="language">🌐  Language</string>
+    <string name="gpu">GPU: %1$s</string>
+    <string name="gpu_unknown">unknown</string>
+    <string name="hint_gen8">Adreno 8xx (Gen8): needs a Gen8 Turnip build (Mesa ≥ 26.3)</string>
+    <string name="hint_gen7">Adreno 7xx (Gen7)</string>
+    <string name="hint_gen6">Adreno 6xx (Gen6)</string>
+
+    <string name="import_title">Importing game</string>
+    <string name="import_checking">Checking ISO…</string>
+    <string name="import_copying">Copying ISO… %1$d MB</string>
+    <string name="import_gdfx">Verifying GDFX…</string>
+    <string name="import_extracting">Extracting…</string>
+    <string name="import_progress">Extracting %1$d/%2$d · %3$s</string>
+    <string name="import_done">Done: %1$s</string>
+    <string name="import_error">Import error</string>
+
+    <string name="lang_title">Language</string>
+    <string name="lang_system">System</string>
+    <string name="ok">OK</string>
+
+    <string name="game_location">📂  Game location</string>
+    <string name="loc_internal">Internal storage</string>
+    <string name="loc_sdcard">SD card</string>
+    <string name="free_gb">%1$d GB free</string>
+    <string name="moving_game">Moving the game…</string>
+    <string name="moving_progress">Moving… %1$d files</string>
+
+    <!-- Drivers -->
+    <string name="drivers_title">Vulkan drivers</string>
+    <string name="active">Active: %1$s</string>
+    <string name="active_system">Active: system driver</string>
+    <string name="use_system">Use the system driver</string>
+    <string name="import_zip">📦  Import own ZIP / .so</string>
+    <string name="installed">Installed</string>
+    <string name="nothing_installed">Nothing installed</string>
+    <string name="download">Download (community GitHub releases)</string>
+    <string name="loading_releases">Loading release list…</string>
+    <string name="source_unavailable">  unavailable: %1$s</string>
+    <string name="no_sources">No source available (offline?)</string>
+    <string name="enable">Enable</string>
+    <string name="delete">Delete</string>
+    <string name="downloading">Downloading %1$s…</string>
+    <string name="installed_enabled">✓ Installed and enabled: %1$s</string>
+    <string name="installed_only">✓ Installed: %1$s</string>
+    <string name="importing_file">Importing %1$s…</string>
+    <string name="rejected_title">Driver rejected</string>
+    <string name="rejected_msg">The last run did not accept the driver:\n%1$s\n\nSystem Vulkan is used.</string>
+    <string name="not_loaded_title">Driver did not load</string>
+    <string name="not_loaded_msg">The custom driver failed, the game ran on the system one:\n\n%1$s</string>
+    <string name="mesa_tail">\n\nMesa (last lines):\n</string>
+
+    <!-- Graphics -->
+    <string name="graphics_title">Graphics</string>
+    <string name="graphics_note">Applied on the next game launch</string>
+    <string name="async_shaders">Asynchronous shader compilation</string>
+    <string name="async_shaders_sub">Do not freeze the game on shader compilation (recommended)</string>
+    <string name="turbo">GPU Turbo (max clocks)</string>
+    <string name="turbo_sub">adrenotools turbo: keeps the GPU at peak, re-asserted every 5 s</string>
+    <string name="present_effect">Present effect (frame scaling)</string>
+    <string name="present_effect_sub">bilinear — fastest; cas — bilinear + sharpening; sgsr — spatial upscaler (more GPU load)</string>
+    <string name="fps_overlay">Show FPS</string>
+    <string name="fps_overlay_sub">Frame counter in the top-left corner during the game</string>
+    <string name="tu_debug">TU_DEBUG (Turnip flags, comma separated)</string>
+    <string name="save">Save</string>
+    <string name="achievements">🏆  Achievements</string>
+    <string name="ach_progress">%1$d / %2$d unlocked · %3$d G of %4$d</string>
+    <string name="ach_missing">Run the game once — its achievements will be listed here.</string>
+    <string name="ach_unlocked">Achievement unlocked: %1$s</string>
+    <string name="target_fps">Target frame rate</string>
+    <string name="target_fps_30">30 FPS — maximum resolution that holds 30 (recommended)</string>
+    <string name="target_fps_60">60 FPS — resolution drops further to hold 60</string>
+    <string name="target_fps_sub">Dynamic resolution: the 3D picture is rendered at the highest resolution that keeps the target, automatically.</string>
+</resources>

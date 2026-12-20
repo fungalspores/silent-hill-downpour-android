@@ -1,0 +1,8 @@
+[project]
+name = "shd"
+sdk_version = "0.10.0"
+
+[entrypoint]
+file_path = "../default.xex"
+out_directory_path = "generated/default"
+includes = ["overrides.toml"]

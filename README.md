@@ -1,0 +1,83 @@
+# Silent Hill: Downpour — Android (ReXGlue)
+
+[![Available on Recompa](https://recompa.app/badge-en.svg)](https://recompa.app/)
+[![GitHub release](https://img.shields.io/github/v/release/fungalspores/silent-hill-downpour-android)](https://github.com/fungalspores/silent-hill-downpour-android/releases)
+[![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+
+**Telegram:** https://t.me/FSpores · **Поддержать / Donate:** https://web.tribute.tg/d/Wtb
+
+Нативный статический рекомпилер-порт **Silent Hill: Downpour** (Xbox 360) для Android на базе
+[ReXGlue SDK](https://github.com/rexglue/rexglue-sdk): игра переводится в C++ и выполняется
+как обычное Android-приложение с Vulkan-рендерингом. Эмулятора нет — только рантайм.
+
+**Нужен свой дамп игры** (ISO Xbox 360). Никакие файли игры в APK и в этом репозитории не входят.
+
+---
+
+## English
+
+Native static-recompilation port of **Silent Hill: Downpour** (Xbox 360) for Android built on the
+ReXGlue SDK (Vulkan, Turnip drivers, dynamic resolution, achievements, EN/RU UI). You need your own
+Xbox 360 ISO — no game files are included. Install the APK from [Releases](../../releases), open the
+launcher, tap **Import ISO**, optionally install a Turnip driver under **Vulkan drivers** (Adreno
+8xx needs a Gen8 build, e.g. StevenMXZ Turnip Gen8 V41), then **PLAY**. Requirements: Android 11+,
+ARM64, Vulkan 1.1+. Gamepad or keyboard required (no touch controls yet). Credits: [CREDITS.md](CREDITS.md).
+
+---
+
+## Возможности
+
+| | |
+|---|---|
+| 🚀 Запуск | Импорт ISO прямо из лаунчера (XDVDFS/GDFX, 1329 файлов за секунды), игра хранится в данных приложения или на карте памяти («Место игры») |
+| 🛠 Драйверы Vulkan | Системный / скачать Turnip (8 репозиториев сообщества) / импорт своего ZIP (ADPKG) или `.so`; автоматический TU_DEBUG под SoC; откат на системный при неудаче |
+| 🎚 Графика | **Динамическое разрешение** (DRS): 3D рендерится на максимальном разрешении, которое держит целевой FPS (30/60), автоматически; present-effect (bilinear/CAS/SGSR); GPU Turbo; асинхронные шейдеры; TU_DEBUG |
+| 📈 FPS-оверлей | Счётчик кадров и мс в углу экрана |
+| 🏆 Ачивки | 41 ачивка из XDBF игры: иконки, очки, отметки о получении, встроенный тост при разблокировке |
+| 🌐 Языки | English, Русский (новый язык — один `values-xx/strings.xml`) |
+| 🧩 Архитектура | Лаунчер и игра в разных процессах: вылет игры не закрывает лаунчер; файловые логи (`logs/`) |
+
+## Установка
+
+1. Скачайте APK из [Releases](../../releases) (или через Recompa) и установите.
+2. Откройте лаунчер → **«⬇ Импорт ISO»** → выберите свой дамп `Silent Hill Downpour X360.iso`
+   (SHA-1 `1925fbecc0b2334a9fd603c999c526e9fdfe6a3c`). Подождите распаковки (~4.5 ГБ).
+3. **«🛠 Драйверы Vulkan»**: для Adreno выберите Turnip из списка (Adreno 8xx — Gen8 V41 /
+   v27.0.0-R4; Adreno 6xx/7xx — v27.0.0-R4 или MrPurple) либо импортируйте свой ZIP.
+   Без подходящего драйвера игра может падать при первом шейдере.
+4. **«▶ ИГРАТЬ»**. Управление: геймпад (Bluetooth/USB) или клавиатура — тач-управления пока нет.
+
+Требования: Android 11+ (API 30), ARM64, Vulkan 1.1+, ~5 ГБ свободного места.
+
+## Известные ограничения
+
+- Нет тач-управления (в планах).
+- Первые сессии возможны короткие проседания — компиляция шейдеров; кэш пайплайнов
+  сохраняется и накапливается между запусками.
+- На слабых GPU (уровня Adreno 650) динамическое разрешение опускается до 50–55% ради 30 FPS.
+- В некоторых сценах возможны графические дефекты, присущие рантайму ReXGlue.
+
+## Сборка из исходников
+
+Подробности — в `sdk/HOST_BUILD_NOTES.md`, `sdk/RENDER_DOWNSCALE_NOTES.md`, `docs/`.
+
+```
+launcher/            Java-лаунчер (Activity + ресурсы + манифест + shd.toml)
+app/                 обвязка приложения (REX_DEFINE_APP, JNI счётчика кадров)
+tools/               build_apk.sh, link_android.sh, compile_android.sh, brk_patch.py
+sdk/patches/         полный патч SDK относительно rexglue-sdk@465f9ef (серия Bonfire + Android + SHD)
+codegen/             манифест кодегена и overrides.toml (223 переопределения функций)
+docs/                исследования: каталог Recompa X360, механизм драйверов Bonfire
+recompa.json         описание порта для каталога Recompa
+```
+
+Кратко: клонировать `iExplosiveRage/rexglue-sdk@465f9ef` + сабмодули → применить
+`sdk/patches/shd-android-sdk-vs-465f9ef.patch` → собрать хост-инструмент `rexglue` →
+`rexglue -f --scan_data_function_pointers codegen codegen/shd_manifest.toml` (со своим `default.xex`) →
+кросс-компиляция ARM64 (`tools/compile_android.sh`, `link_android.sh`) → `build_apk.sh`.
+Нужны NDK r27b, build-tools 34, JDK 17. Сгенерированный код и двоичные файлы игры не распространяются.
+
+## Лицензия
+
+GPL-3.0 (ланчер и патчи). ReXGlue SDK — BSD-3-Clause, SDL3 — zlib. Полный список благодарностей:
+[CREDITS.md](CREDITS.md). Silent Hill: Downpour © Konami Digital Entertainment / Vatra Games.

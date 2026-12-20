@@ -1,0 +1,21 @@
+# SILENT HILL: DOWNPOUR — Android port (ReXGlue) — runtime config
+# format: 2  (the launcher rewrites the file when this marker changes)
+# Копируется лаунчером в <appDir>/shd.toml; менять можно между запусками.
+
+# Родной рендерер Xenos (Vulkan)
+gpu_plugin = "xenos"
+render_target_path_vulkan = "fsi"
+
+# Язык игрока (ID Xbox 360: 1 = English, 2 = Japanese, 3 = German, 4 = French, 5 = Spanish,
+# 6 = Italian, 7 = Korean, 8 = Chinese (T), 9 = Chinese (S), 10 = Portuguese, 11 = Polish, 12 = Russian)
+user_language = 1
+
+# 3D-разрешение: процент от 1280x720, кратный 10 (100/90/80/70/60/50/40/30) — только такие размеры
+# выровнены до 8 пикселей, остальные дают цветной мусор по краям. На Vulkan применяется при старте.
+draw_resolution_percent = 100
+
+# Вертикальная синхронизация
+vsync = true
+
+# Лог: info для первых запусков (диагностика), для релиза поставить "warn"
+log_level = "info"

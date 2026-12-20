@@ -1,0 +1,32 @@
+{
+  "$schema": "https://recompa.app/schema/recompa.json",
+  "format": 1,
+  "kind": "port",
+  "name": "Silent Hill: Downpour",
+  "game": "Silent Hill: Downpour",
+  "sort_name": "Silent Hill Downpour",
+  "original_platform": "xbox360",
+  "type": "recomp",
+  "upstream": "https://github.com/fungalspores/silent-hill-downpour-android",
+  "license": "GPL-3.0-only",
+  "description": "Нативный статический рекомпилер-порт Silent Hill: Downpour (Xbox 360) для Android на ReXGlue SDK: Vulkan, кастомные драйверы (Turnip/RADV/PanVK или свой ZIP), динамическое разрешение, ачивки, английский и русский интерфейс.",
+  "genres": ["horror", "action", "adventure"],
+  "asset_pattern": "(?i)\\.apk$",
+  "assets": [
+    {
+      "id": "game",
+      "label": "Silent Hill: Downpour (Xbox 360, .iso)",
+      "accepted": [
+        {
+          "sha1": "1925fbecc0b2334a9fd603c999c526e9fdfe6a3c",
+          "label": "Silent Hill Downpour X360.iso",
+          "format": "iso"
+        }
+      ],
+      "zip_ok": false,
+      "manual": true,
+      "delivery": { "mode": "in_app_picker" },
+      "instructions_md": "Откройте порт и нажмите «Импорт ISO» — выберите свой дамп Silent Hill: Downpour для Xbox 360. Игра распакуется в данные приложения (≈4.5 ГБ; на планшете/телефоне с картой памяти место можно сменить в «Место игры»). Для Adreno рекомендуется поставить Turnip-драйвер в разделе «Драйверы Vulkan» (для Adreno 8xx — Turnip Gen8). Нужен Android 11+, ARM64, Vulkan 1.1+."
+    }
+  ]
+}
