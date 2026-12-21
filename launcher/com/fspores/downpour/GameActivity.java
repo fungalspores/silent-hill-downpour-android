@@ -243,6 +243,10 @@ public class GameActivity extends SDLActivity {
                             String text = String.format(java.util.Locale.US, "FPS %.1f", fps);
                             if (Math.abs(pres - fps) > 0.5) text += String.format(java.util.Locale.US, "  (%.1f shown)", pres);
                             if (fps > 0) text += String.format(java.util.Locale.US, "  %.1f ms", 1000.0 / fps);
+                            // the current dynamic-resolution step: "55%" means the band report is
+                            // about that step
+                            int drs = nativeDrsPercent();
+                            if (drs > 0 && drs < 100) text += "  · " + drs + "%";
                             tv.setText(text);
                             lastGuest = c[0];
                             lastPresent = c[1];
