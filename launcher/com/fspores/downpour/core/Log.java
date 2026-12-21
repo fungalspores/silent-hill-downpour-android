@@ -22,6 +22,12 @@ public final class Log {
             dir.mkdirs();
             file = new File(dir, "launcher.log");
         } catch (Exception ignored) { }
+        // logcat is unreadable on some devices (HONOR encrypts it): keep Java crash stack traces too
+        final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, e) -> {
+            write("E", "CRASH", "uncaught exception in " + thread.getName() + ": " + e, e);
+            if (previous != null) previous.uncaughtException(thread, e);
+        });
     }
 
     public static void d(String tag, String msg) {

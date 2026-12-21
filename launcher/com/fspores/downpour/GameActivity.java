@@ -57,6 +57,7 @@ public class GameActivity extends SDLActivity {
         CvarsStore.removeLegacyCvarsFile(this, appDir);
 
         super.onCreate(savedInstanceState);
+        Ui.lightBars(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         Log.i(TAG, "GameActivity created, api " + Build.VERSION.SDK_INT);
         if (CvarsStore.get(this, "fps_overlay", false)) setupFpsOverlay();

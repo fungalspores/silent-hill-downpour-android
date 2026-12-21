@@ -55,12 +55,23 @@ public final class Ui {
             w.setNavigationBarContrastEnforced(false);
             w.setStatusBarContrastEnforced(false);
         }
-        if (Build.VERSION.SDK_INT >= 30) {
-            WindowInsetsController c = w.getInsetsController();
+    }
+
+    /**
+     * Light (white) system bar icons on our dark UI. Needs the decor view: PhoneWindow's
+     * getInsetsController() throws while the window has no content yet, so call this after
+     * setContentView (showColumn does it for the standard screens).
+     */
+    public static void lightBars(Activity a) {
+        if (Build.VERSION.SDK_INT < 30) return;
+        try {
+            WindowInsetsController c = a.getWindow().getDecorView().getWindowInsetsController();
             if (c != null) {
                 c.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                         | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
             }
+        } catch (Throwable ignored) {
+            // cosmetic only: never let system bar styling break a screen
         }
     }
 
@@ -97,6 +108,7 @@ public final class Ui {
         padWithInsets(root, 16, 12, 16, 16);
         scroll.addView(root);
         a.setContentView(scroll);
+        lightBars(a);
     }
 
     /** Same as {@link #showColumn}, with custom base padding in dp. */
@@ -106,6 +118,7 @@ public final class Ui {
         padWithInsets(root, left, top, right, bottom);
         scroll.addView(root);
         a.setContentView(scroll);
+        lightBars(a);
     }
 
     // ---- widgets: one look for every screen, no per-activity copies ----
