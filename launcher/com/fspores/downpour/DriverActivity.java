@@ -10,13 +10,15 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import com.fspores.downpour.core.*;
+import com.fspores.downpour.drivers.*;
+import com.fspores.downpour.ui.*;
 
 /**
  * Drivers screen: system / installed / download from community repos / import own ZIP.
@@ -42,8 +44,8 @@ public class DriverActivity extends LocaleHelper.LocalizedActivity {
         super.onCreate(savedInstanceState);
         Log.init(this);
         repo = new DriverRepository(this);
-        getWindow().setStatusBarColor(BG);
-        setContentView(buildUi());
+        Ui.systemBars(this);
+        buildUi();
         refreshInstalled();
 
         String failed = repo.consumeFailedMarker();
@@ -59,13 +61,9 @@ public class DriverActivity extends LocaleHelper.LocalizedActivity {
         fetchSources();
     }
 
-    private View buildUi() {
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(BG);
+    private void buildUi() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(40, 56, 40, 40);
-        scroll.addView(root);
 
         TextView title = new TextView(this);
         title.setText(R.string.drivers_title);
@@ -77,7 +75,7 @@ public class DriverActivity extends LocaleHelper.LocalizedActivity {
         statusText = new TextView(this);
         statusText.setTextSize(13);
         statusText.setTextColor(DIM);
-        statusText.setPadding(0, 6, 0, 18);
+        statusText.setPadding(Ui.dp(this, 0), Ui.dp(this, 2), Ui.dp(this, 0), Ui.dp(this, 7));
         root.addView(statusText);
 
         String hint = DriverRepository.gpuHintRes(this);
@@ -86,7 +84,7 @@ public class DriverActivity extends LocaleHelper.LocalizedActivity {
             h.setText("⚠ " + hint);
             h.setTextSize(12);
             h.setTextColor(0xFFB08830);
-            h.setPadding(0, 0, 0, 14);
+            h.setPadding(Ui.dp(this, 0), Ui.dp(this, 0), Ui.dp(this, 0), Ui.dp(this, 6));
             root.addView(h);
         }
 
@@ -120,13 +118,13 @@ public class DriverActivity extends LocaleHelper.LocalizedActivity {
 
         // --- download ---
         TextView dlTitle = mkLabel(R.string.download);
-        layout(dlTitle, 28);
+        layout(dlTitle, 11);
         root.addView(dlTitle);
         downloadBox = new LinearLayout(this);
         downloadBox.setOrientation(LinearLayout.VERTICAL);
         root.addView(downloadBox);
 
-        return scroll;
+        Ui.showColumn(this, root);
     }
 
     private void refreshInstalled() {
@@ -143,7 +141,7 @@ public class DriverActivity extends LocaleHelper.LocalizedActivity {
             none.setText(R.string.nothing_installed);
             none.setTextColor(DIM);
             none.setTextSize(13);
-            layout(none, 10);
+            layout(none, 4);
             installedBox.addView(none);
             return;
         }
@@ -151,8 +149,8 @@ public class DriverActivity extends LocaleHelper.LocalizedActivity {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setBackgroundColor(CARD);
-            row.setPadding(20, 16, 20, 16);
-            layout(row, 10);
+            row.setPadding(Ui.dp(this, 8), Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 6));
+            layout(row, 4);
             installedBox.addView(row, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
@@ -186,7 +184,7 @@ public class DriverActivity extends LocaleHelper.LocalizedActivity {
                 if (d.name.equals(active)) repo.clearActive();
                 refreshInstalled();
             });
-            layoutInner(del, 12);
+            layoutInner(del, 5);
             row.addView(del);
         }
     }
@@ -197,7 +195,7 @@ public class DriverActivity extends LocaleHelper.LocalizedActivity {
         loading.setText(R.string.loading_releases);
         loading.setTextColor(DIM);
         loading.setTextSize(13);
-        layout(loading, 10);
+        layout(loading, 4);
         downloadBox.addView(loading);
 
         final boolean[] any = {false};
@@ -380,22 +378,15 @@ public class DriverActivity extends LocaleHelper.LocalizedActivity {
     }
 
     private TextView mkLabel(int resId) {
-        TextView t = new TextView(this);
-        t.setText(resId);
-        t.setTextSize(15);
-        t.setTypeface(Typeface.DEFAULT_BOLD);
-        t.setTextColor(TEXT);
-        layout(t, 24);
+        TextView t = Ui.heading(this, getString(resId));
+        layout(t, 10);
         return t;
     }
 
     private TextView mkSourceLabel(String s) {
-        TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextSize(13);
+        TextView t = Ui.text(this, s, 13, 0xFFBBBBBB);
         t.setTypeface(Typeface.DEFAULT_BOLD);
-        t.setTextColor(0xFFBBBBBB);
-        layout(t, 18);
+        layout(t, 7);
         return t;
     }
 
@@ -404,42 +395,29 @@ public class DriverActivity extends LocaleHelper.LocalizedActivity {
     }
 
     private Button mkBtnText(String s) {
-        Button b = new Button(this);
-        b.setText(s);
-        b.setTextColor(TEXT);
-        b.setTextSize(13);
-        b.setBackgroundColor(CARD);
-        b.setPadding(20, 18, 20, 18);
-        layout(b, 10);
+        Button b = Ui.button(this, s, Ui.CARD, 13);
+        layout(b, 4);
         return b;
     }
 
     private Button mkSmallBtn(int resId) {
-        Button b = new Button(this);
-        b.setText(resId);
-        b.setTextColor(TEXT);
-        b.setTextSize(12);
-        b.setBackgroundColor(0xFF26262E);
-        b.setPadding(18, 12, 18, 12);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        p.leftMargin = 8;
-        p.gravity = Gravity.CENTER_VERTICAL;
-        b.setLayoutParams(p);
+        Button b = Ui.button(this, getString(resId), 0xFF26262E, 12);
+        b.setPadding(Ui.dp(this, 7), Ui.dp(this, 5), Ui.dp(this, 7), Ui.dp(this, 5));
+        Ui.inner(b, 3);
         return b;
     }
 
     private static void layout(View v, int topMargin) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        p.topMargin = topMargin;
+        p.topMargin = Ui.dp(v.getContext(), topMargin);
         v.setLayoutParams(p);
     }
 
     private static void layoutInner(View v, int leftMargin) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        p.leftMargin = leftMargin;
+        p.leftMargin = Ui.dp(v.getContext(), leftMargin);
         p.gravity = Gravity.CENTER_VERTICAL;
         v.setLayoutParams(p);
     }

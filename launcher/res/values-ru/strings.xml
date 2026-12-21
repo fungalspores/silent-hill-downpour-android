@@ -85,4 +85,10 @@
     <string name="target_fps_sub">Динамическое разрешение: 3D рендерится на максимальном разрешении, при котором держится цель, автоматически.</string>
     <string name="made_by">Порт: %1$s</string>
     <string name="support">Поддержать разработку</string>
+    <string name="band_detect">Диагностика полосы внизу картинки</string>
+    <string name="band_detect_sub">Пишет в launcher.log яркость нижних строк картинки по шагам разрешения (немного замедляет игру)</string>
+    <string name="hint_mali">%1$s — Mali: Turnip для него нет, будет системный драйвер (может не работать)</string>
+    <string name="hint_powervr">%1$s — PowerVR: Turnip для него нет, будет системный драйвер (может не работать)</string>
+    <string name="warn_vulkan">Система не сообщает о Vulkan 1.1 (нужен игре). Кастомный драйвер может его добавить.</string>
+    <string name="build_number">сборка %1$d</string>
 </resources>

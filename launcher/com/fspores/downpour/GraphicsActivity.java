@@ -7,9 +7,10 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import java.io.File;
+import com.fspores.downpour.core.*;
+import com.fspores.downpour.ui.*;
 
 /** Graphics / tuning screen -> cvars.txt + env (applied by GameActivity). */
 public class GraphicsActivity extends LocaleHelper.LocalizedActivity {
@@ -22,30 +23,19 @@ public class GraphicsActivity extends LocaleHelper.LocalizedActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(BG);
-        setContentView(buildUi());
+        Ui.systemBars(this);
+        buildUi();
     }
 
-    private View buildUi() {
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(BG);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(40, 56, 40, 40);
-        scroll.addView(root);
-
-        TextView title = new TextView(this);
-        title.setText(R.string.graphics_title);
-        title.setTextSize(24);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setTextColor(TEXT);
-        root.addView(title);
+    private void buildUi() {
+        LinearLayout root = Ui.column(this);
+        root.addView(Ui.title(this, getString(R.string.graphics_title)));
 
         TextView note = new TextView(this);
         note.setText(R.string.graphics_note);
         note.setTextSize(12);
         note.setTextColor(DIM);
-        note.setPadding(0, 6, 0, 18);
+        note.setPadding(Ui.dp(this, 0), Ui.dp(this, 2), Ui.dp(this, 0), Ui.dp(this, 7));
         root.addView(note);
 
         chk(root, R.string.fps_overlay, R.string.fps_overlay_sub,
@@ -57,7 +47,7 @@ public class GraphicsActivity extends LocaleHelper.LocalizedActivity {
         fpsLabel.setText(R.string.target_fps);
         fpsLabel.setTextSize(14);
         fpsLabel.setTextColor(TEXT);
-        fpsLabel.setPadding(0, 20, 0, 4);
+        fpsLabel.setPadding(Ui.dp(this, 0), Ui.dp(this, 8), Ui.dp(this, 0), Ui.dp(this, 2));
         root.addView(fpsLabel);
         final int[] FPS = {30, 60};
         android.widget.Spinner fps = new android.widget.Spinner(this);
@@ -80,7 +70,7 @@ public class GraphicsActivity extends LocaleHelper.LocalizedActivity {
         fpsNote.setText(R.string.target_fps_sub);
         fpsNote.setTextSize(12);
         fpsNote.setTextColor(DIM);
-        fpsNote.setPadding(0, 4, 0, 0);
+        fpsNote.setPadding(Ui.dp(this, 0), Ui.dp(this, 2), Ui.dp(this, 0), Ui.dp(this, 0));
         root.addView(fpsNote);
 
         chk(root, R.string.async_shaders, R.string.async_shaders_sub,
@@ -92,7 +82,7 @@ public class GraphicsActivity extends LocaleHelper.LocalizedActivity {
         peLabel.setText(R.string.present_effect);
         peLabel.setTextSize(14);
         peLabel.setTextColor(TEXT);
-        peLabel.setPadding(0, 20, 0, 4);
+        peLabel.setPadding(Ui.dp(this, 0), Ui.dp(this, 8), Ui.dp(this, 0), Ui.dp(this, 2));
         root.addView(peLabel);
         final String[] EFFECTS = {"bilinear", "cas", "sgsr"};
         android.widget.Spinner pe = new android.widget.Spinner(this);
@@ -114,7 +104,7 @@ public class GraphicsActivity extends LocaleHelper.LocalizedActivity {
         peNote.setText(R.string.present_effect_sub);
         peNote.setTextSize(12);
         peNote.setTextColor(DIM);
-        peNote.setPadding(0, 4, 0, 0);
+        peNote.setPadding(Ui.dp(this, 0), Ui.dp(this, 2), Ui.dp(this, 0), Ui.dp(this, 0));
         root.addView(peNote);
 
         chk(root, R.string.turbo, R.string.turbo_sub,
@@ -126,7 +116,7 @@ public class GraphicsActivity extends LocaleHelper.LocalizedActivity {
         tuLabel.setTextSize(13);
         tuLabel.setTypeface(Typeface.DEFAULT_BOLD);
         tuLabel.setTextColor(TEXT);
-        tuLabel.setPadding(0, 24, 0, 4);
+        tuLabel.setPadding(Ui.dp(this, 0), Ui.dp(this, 10), Ui.dp(this, 0), Ui.dp(this, 2));
         root.addView(tuLabel);
 
         EditText tu = new EditText(this);
@@ -134,21 +124,21 @@ public class GraphicsActivity extends LocaleHelper.LocalizedActivity {
         tu.setTextColor(TEXT);
         tu.setTextSize(13);
         tu.setBackgroundColor(CARD);
-        tu.setPadding(20, 14, 20, 14);
+        tu.setPadding(Ui.dp(this, 8), Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 6));
         root.addView(tu);
         tu.setOnFocusChangeListener((v, has) -> {
             if (!has) CvarsStore.setStr(this, "tu_debug", ((EditText) v).getText().toString().trim());
         });
 
-        Button save = new Button(this);
-        save.setText(R.string.save);
-        save.setTextColor(TEXT);
-        save.setTextSize(14);
-        save.setBackgroundColor(0xFF8B0000);
-        save.setPadding(24, 20, 24, 20);
+        chk(root, R.string.band_detect, R.string.band_detect_sub,
+                CvarsStore.get(this, "band_detect", false),
+                v -> CvarsStore.set(this, "band_detect", v));
+
+        Button save = Ui.button(this, getString(R.string.save), Ui.ACCENT, 14);
+        save.setPadding(Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        p.topMargin = 32;
+        p.topMargin = Ui.dp(this, 13);
         save.setLayoutParams(p);
         save.setOnClickListener(v -> {
             CvarsStore.setStr(this, "tu_debug", tu.getText().toString().trim());
@@ -156,7 +146,7 @@ public class GraphicsActivity extends LocaleHelper.LocalizedActivity {
         });
         root.addView(save);
 
-        return scroll;
+        Ui.showColumn(this, root);
     }
 
     private void chk(LinearLayout root, int titleRes, int subRes, boolean val, final Cb cb) {
@@ -166,14 +156,14 @@ public class GraphicsActivity extends LocaleHelper.LocalizedActivity {
         c.setTextColor(TEXT);
         c.setChecked(val);
         c.setOnCheckedChangeListener((b, v) -> cb.run(v));
-        c.setPadding(0, 12, 0, 0);
+        c.setPadding(Ui.dp(this, 0), Ui.dp(this, 5), Ui.dp(this, 0), Ui.dp(this, 0));
         root.addView(c);
 
         TextView s = new TextView(this);
         s.setText(subRes);
         s.setTextSize(12);
         s.setTextColor(DIM);
-        s.setPadding(48, 0, 0, 0);
+        s.setPadding(Ui.dp(this, 19), Ui.dp(this, 0), Ui.dp(this, 0), Ui.dp(this, 0));
         root.addView(s);
     }
 

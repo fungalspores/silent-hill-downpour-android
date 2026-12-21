@@ -85,4 +85,10 @@
     <string name="target_fps_sub">Dynamic resolution: the 3D picture is rendered at the highest resolution that keeps the target, automatically.</string>
     <string name="made_by">Port by %1$s</string>
     <string name="support">Support the development</string>
+    <string name="band_detect">Diagnose the band at the bottom of the picture</string>
+    <string name="band_detect_sub">Writes the brightness of the bottom rows of the picture for every resolution step to launcher.log (slows the game down slightly)</string>
+    <string name="hint_mali">%1$s — Mali: there is no Turnip for it, the system driver will be used (may not work)</string>
+    <string name="hint_powervr">%1$s — PowerVR: there is no Turnip for it, the system driver will be used (may not work)</string>
+    <string name="warn_vulkan">The system does not report Vulkan 1.1 (needed by the game). A custom driver may add it.</string>
+    <string name="build_number">build %1$d</string>
 </resources>

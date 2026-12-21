@@ -60,12 +60,19 @@ ARM64, Vulkan 1.1+. Gamepad or keyboard required (no touch controls yet). Credit
 
 ## Сборка из исходников
 
-Подробности — в `sdk/HOST_BUILD_NOTES.md`, `sdk/RENDER_DOWNSCALE_NOTES.md`, `docs/`.
+Подробности — в `sdk/HOST_BUILD_NOTES.md`, `sdk/RENDER_DOWNSCALE_NOTES.md`, `docs/`, `tools/ANDROID_TOOLS.md`.
 
 ```
-launcher/            Java-лаунчер (Activity + ресурсы + манифест + shd.toml)
-app/                 обвязка приложения (REX_DEFINE_APP, JNI счётчика кадров)
-tools/               build_apk.sh, link_android.sh, compile_android.sh, brk_patch.py
+launcher/            Java-лаунчер: манифест, ресурсы (en/ru), assets/shd.toml и пакеты
+  com/fspores.downpour        Activity-экраны (Launcher, Game, Driver, Graphics, Achievements)
+  core/                       установка игры (GameData, GdfxExtractor), настройки, лог, TOML, Io
+  drivers/                    DriverRepository: каталог, ZIP/so-установка, активация, GPU/Vulkan
+  achievements/               XdbfAchievements: разбор ачивок и разблокировок
+  ui/                         Ui: dp-отступы, insets системных баров (edge-to-edge), виджеты
+  diag/                       BandDetector: яркость нижних строк по шагам разрешения (лог)
+  tests/                      JVM-тесты чистой логики (sh tools/test.sh, без устройства и JUnit)
+app/                 обвязка приложения (REX_DEFINE_APP, JNI счётчика кадров и процента DRS)
+tools/               build.py (sdk/compile/one/link/apk/install/all), test.sh, brk_patch.py
 sdk/patches/         полный патч SDK относительно rexglue-sdk@465f9ef (серия Bonfire + Android + SHD)
 codegen/             манифест кодегена и overrides.toml (223 переопределения функций)
 docs/                исследования: каталог Recompa X360, механизм драйверов Bonfire
@@ -75,8 +82,11 @@ recompa.json         описание порта для каталога Recompa
 Кратко: клонировать `iExplosiveRage/rexglue-sdk@465f9ef` + сабмодули → применить
 `sdk/patches/shd-android-sdk-vs-465f9ef.patch` → собрать хост-инструмент `rexglue` →
 `rexglue -f --scan_data_function_pointers codegen codegen/shd_manifest.toml` (со своим `default.xex`) →
-кросс-компиляция ARM64 (`tools/compile_android.sh`, `link_android.sh`) → `build_apk.sh`.
-Нужны NDK r27b, build-tools 34, JDK 17. Сгенерированный код и двоичные файлы игры не распространяются.
+`python3 tools/build.py sdk` (rexruntime, rexgpu-xenos) → `python3 tools/build.py all` (объекты игры,
+`libdownpour.so`, APK) → `python3 tools/build.py install` (через Shizuku). Все пути задаются
+переменными окружения (`SHD_ROOT`, `ANDROID_TOOLS`, `SHD_SDK`, `SHD_KEYSTORE`, …), см. `tools/build.py`.
+Тесты лаунчера: `sh tools/test.sh`. Нужны NDK r27b, build-tools 34, JDK 17. Сгенерированный код и
+двоичные файлы игры не распространяются.
 
 ## Лицензия
 

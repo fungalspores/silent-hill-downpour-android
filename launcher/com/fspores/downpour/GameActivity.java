@@ -10,6 +10,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
+import com.fspores.downpour.core.*;
+import com.fspores.downpour.diag.*;
+import com.fspores.downpour.drivers.*;
+import com.fspores.downpour.ui.*;
 
 /**
  * The game itself. Runs in the separate :game process (see manifest) so a
@@ -27,6 +31,10 @@ public class GameActivity extends SDLActivity {
         Log.init(this);
         Log.i(TAG, "GameActivity onCreate, api " + Build.VERSION.SDK_INT
                 + ", gpu " + DriverRepository.gpuModel());
+        // Android 15+ edge-to-edge: pure black behind the surface and the letterbox, no light
+        // system scrim over the game when the bars are swiped in.
+        Ui.systemBars(this);
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Ui.BLACK));
         File appDir = getExternalFilesDir(null);
         // extracted game may live on the SD card — pass its real path to the runtime
         setEnv("SHD_GAME_ROOT", GameLocation.gameDir(this).getAbsolutePath());
@@ -52,7 +60,21 @@ public class GameActivity extends SDLActivity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         Log.i(TAG, "GameActivity created, api " + Build.VERSION.SDK_INT);
         if (CvarsStore.get(this, "fps_overlay", false)) setupFpsOverlay();
+        boolean band = getIntent() != null && getIntent().getBooleanExtra("band_detect", false);
+        if (band || CvarsStore.get(this, "band_detect", false)) startBandDetector(0);
     }
+
+    /** BandDetector needs the SDL SurfaceView, which appears a moment after onCreate. */
+    private void startBandDetector(int attempt) {
+        if (!BandDetector.start(this)) {
+            if (attempt < 20) new android.os.Handler(android.os.Looper.getMainLooper())
+                    .postDelayed(() -> startBandDetector(attempt + 1), 500);
+            else Log.e("Band", "no SurfaceView, detector not started", null);
+        }
+    }
+
+    /** Current dynamic-resolution percent from the runtime (100 = full 720p). */
+    public static native int nativeDrsPercent();
 
     /** Bonfire installCustomVulkanDriver: stage .so into filesDir/driver + env. */
     private void installCustomVulkanDriver(File appDir) {
@@ -69,7 +91,7 @@ public class GameActivity extends SDLActivity {
 
         File[] candidates = activeDir.listFiles((d, n) -> !n.startsWith(".") && n.endsWith(".so"));
         if (candidates == null || candidates.length == 0) {
-            DriverRepository.deleteRecursively(internalDir);
+            Io.deleteRecursively(internalDir);
             Log.i(TAG, "Vulkan: системный драйвер");
             return;
         }
@@ -79,7 +101,7 @@ public class GameActivity extends SDLActivity {
         for (File c : candidates) if (c.getName().startsWith("libvulkan")) mainLib = c.getName();
 
         try {
-            DriverRepository.deleteRecursively(internalDir);
+            Io.deleteRecursively(internalDir);
             //noinspection ResultOfMethodCallIgnored
             internalDir.mkdirs();
             for (File so : candidates) {
@@ -95,7 +117,7 @@ public class GameActivity extends SDLActivity {
             Log.i(TAG, "Vulkan: кастомный драйвер " + mainLib + " (" + active + ")");
         } catch (IOException e) {
             Log.e(TAG, "driver staging failed -> system driver", e);
-            DriverRepository.deleteRecursively(internalDir);
+            Io.deleteRecursively(internalDir);
         }
     }
 
@@ -156,6 +178,9 @@ public class GameActivity extends SDLActivity {
         args.add("--souls_drs_min_percent=50");
         args.add("--souls_drs_budget_ms=" + (targetFps == 60 ? 15 : 30));
         args.add("--draw_resolution_percent=100");
+        // steps to skip (e.g. ones that leave a band at the bottom) — "drs_steps" setting, hidden
+        String steps = CvarsStore.getStr(this, "drs_steps", "").trim();
+        if (!steps.isEmpty()) args.add("--souls_drs_steps=" + steps);
         // test hook: extra cvar options passed through the autostart intent (--esa cvar_args a,b)
         String[] extra = getIntent() != null ? getIntent().getStringArrayExtra("cvar_args") : null;
         if (extra != null) for (String e : extra) if (e != null && e.startsWith("--")) args.add(e);
@@ -190,13 +215,13 @@ public class GameActivity extends SDLActivity {
         tv.setTextSize(15);
         tv.setTextColor(0xFFFFFFFF);
         tv.setBackgroundColor(0x88000000);
-        tv.setPadding(16, 8, 16, 8);
+        tv.setPadding(Ui.dp(this, 6), Ui.dp(this, 3), Ui.dp(this, 6), Ui.dp(this, 3));
         tv.setElevation(100f);
         android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
                 android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
                 android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
                 android.view.Gravity.TOP | android.view.Gravity.START);
-        lp.setMargins(24, 48, 0, 0);
+        lp.setMargins(Ui.dp(this, 10), Ui.dp(this, 19), 0, 0);
         ((android.view.ViewGroup) findViewById(android.R.id.content)).addView(tv, lp);
 
         fpsHandler = new android.os.Handler(android.os.Looper.getMainLooper());

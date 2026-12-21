@@ -83,3 +83,25 @@ javac против android.jar: `javac -source 8 -target 8 -bootclasspath <andro
 - curl к dl.google.com по HTTP/2 ловит `error -505 Protocol error` — качать с `--http1.1`.
 - Исходники-архивы (можно удалить при нехватке места, 788 МБ суммарно): `ndk-r27b.zip`, `build-tools_r34.zip`, `platform-35_r02.zip`, `debs/`.
 - `apksigner`/`d8` — Java, qemu не нужен. `aapt`, `aidl`, `bcc_compat` — тоже x86_64, при необходимости запускать как aapt2 (через qemu + QEMU_LD_PREFIX).
+
+## 5. Драйвер сборки — tools/build.py
+
+Один скрипт вместо build_apk.sh / compile_android.sh / compile_one_android.sh / link_android.sh:
+все пути — переменные окружения с разумными значениями по умолчанию, ничего не пришито к `/root`.
+
+```
+python3 tools/build.py sdk [targets]   # ninja в SDK (по умолчанию rexruntime rexgpu-xenos)
+python3 tools/build.py compile [jobs]  # TU игры -> android-game-obj/*.o (догоняет только устаревшее)
+python3 tools/build.py one SRC OBJ     # один TU с флагами игры
+python3 tools/build.py link            # libdownpour.so + librex*.so + SDL + хуки -> out-android/ (BRK-патч, strip)
+python3 tools/build.py apk [--out F]   # aapt2 -> javac -> d8 -> нативные библиотеки -> zip -> zipalign -> подпись
+python3 tools/build.py install         # apk + pm install -r (Shizuku; APK идёт через Documents/Projects/shd)
+python3 tools/build.py all             # compile, link, apk
+```
+
+Переменные: `SHD_ROOT` (корень дерева порта, по умолчанию `/root/shd`), `ANDROID_TOOLS`
+(`/root/android-tools`), `SHD_SDK`, `SHD_GEN`, `SHD_OBJ`, `SHD_OUT`, `SHD_APK_BUILD`, `SHD_CXX`,
+`SHD_SYSROOT`, `SHD_PLATFORM`, `SHD_KEYSTORE`, `SHD_KEY_ALIAS`, `SHD_KEY_PASS`, `SHD_MIN_SDK`,
+`SHD_TARGET_SDK`, `SHD_DEVICE_DIR`. Версия берётся из `launcher/AndroidManifest.xml`.
+`sh tools/test.sh` — JVM-тесты чистой логики лаунчера (GdfxExtractor на синтетическом ISO, TomlEditor, Io,
+XdbfAchievements при `-Dshd.xdbf=…`, хелперы DriverRepository).

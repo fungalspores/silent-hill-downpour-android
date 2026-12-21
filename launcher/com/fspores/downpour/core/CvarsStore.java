@@ -1,4 +1,4 @@
-package com.fspores.downpour;
+package com.fspores.downpour.core;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -7,6 +7,8 @@ import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 import java.util.List;
+import com.fspores.downpour.*;
+import com.fspores.downpour.core.*;
 
 /**
  * Graphics/tuning settings -> cvars.txt + env, Bonfire format:

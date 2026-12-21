@@ -1,4 +1,4 @@
-package com.fspores.downpour;
+package com.fspores.downpour.achievements;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.fspores.downpour.*;
+import com.fspores.downpour.achievements.*;
 
 /**
  * Pure-Java reader of the Xbox 360 XDBF (achievements, string tables, images)

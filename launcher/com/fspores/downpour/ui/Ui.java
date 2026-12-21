@@ -1,0 +1,192 @@
+package com.fspores.downpour.ui;
+
+import android.app.Activity;
+import android.content.Context;
+import android.graphics.Insets;
+import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.util.WeakHashMap;
+import com.fspores.downpour.*;
+import com.fspores.downpour.ui.*;
+
+/**
+ * Small UI kit shared by all screens: density-independent paddings (dp, not raw pixels) and
+ * system bar handling. Everything here is Android-version safe from minSdk.
+ *
+ * Android 15+ (targetSdk 35) draws the app edge-to-edge: the status and navigation bars are
+ * transparent and {@code navigationBarColor} is ignored, so screens must pad their content by the
+ * insets themselves and must not let the system put a light contrast scrim over the dark UI.
+ */
+public final class Ui {
+    public static final int BG = 0xFF0A0A0C;
+    public static final int CARD = 0xFF16161B;
+    public static final int ACCENT = 0xFF8B0000;
+    public static final int TEXT = 0xFFDDDDDD;
+    public static final int DIM = 0xFF888888;
+    public static final int GOLD = 0xFFD4A017;
+    public static final int BLACK = 0xFF000000;
+
+    private Ui() {}
+
+    /** Pixels for a value given in dp (the same physical size on every density). */
+    public static int dp(Context c, float dp) {
+        return Math.round(dp * c.getResources().getDisplayMetrics().density);
+    }
+
+    /**
+     * Dark window, light system bar icons, no system contrast scrim: the areas behind the
+     * transparent bars are painted by our dark background, never by a light system color.
+     */
+    public static void systemBars(Activity a) {
+        Window w = a.getWindow();
+        w.setBackgroundDrawable(new ColorDrawable(BG));
+        w.setStatusBarColor(BG);
+        w.setNavigationBarColor(BG);
+        if (Build.VERSION.SDK_INT >= 29) {
+            w.setNavigationBarContrastEnforced(false);
+            w.setStatusBarContrastEnforced(false);
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = w.getInsetsController();
+            if (c != null) {
+                c.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            }
+        }
+    }
+
+    // Base paddings (dp) kept per view so the insets listener can re-apply them.
+    private static final WeakHashMap<View, int[]> basePadding = new WeakHashMap<>();
+
+    /**
+     * Padding = base (dp) + current system bar insets (status bar, display cutout, navigation
+     * bar), re-applied on every insets change (rotation, display size, bar mode). Before API 30
+     * the system already insets the content itself, so only the base is used.
+     */
+    public static void padWithInsets(View v, float left, float top, float right, float bottom) {
+        final Context c = v.getContext();
+        final int pl = dp(c, left), pt = dp(c, top), pr = dp(c, right), pb = dp(c, bottom);
+        v.setPadding(pl, pt, pr, pb);
+        if (Build.VERSION.SDK_INT < 30) return;
+        basePadding.put(v, new int[] {pl, pt, pr, pb});
+        v.setOnApplyWindowInsetsListener((view, insets) -> {
+            int[] b = basePadding.get(view);
+            if (b == null) return insets;
+            Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            view.setPadding(b[0] + i.left, b[1] + i.top, b[2] + i.right, b[3] + i.bottom);
+            return insets;
+        });
+    }
+
+    /**
+     * The standard screen of the launcher: a dark ScrollView filling the window, the given column
+     * inside it with default padding plus system bar insets. Call after the content is built.
+     */
+    public static void showColumn(Activity a, LinearLayout root) {
+        ScrollView scroll = new ScrollView(a);
+        scroll.setBackgroundColor(BG);
+        padWithInsets(root, 16, 12, 16, 16);
+        scroll.addView(root);
+        a.setContentView(scroll);
+    }
+
+    /** Same as {@link #showColumn}, with custom base padding in dp. */
+    public static void showColumn(Activity a, LinearLayout root, float left, float top, float right, float bottom) {
+        ScrollView scroll = new ScrollView(a);
+        scroll.setBackgroundColor(BG);
+        padWithInsets(root, left, top, right, bottom);
+        scroll.addView(root);
+        a.setContentView(scroll);
+    }
+
+    // ---- widgets: one look for every screen, no per-activity copies ----
+
+    public static LinearLayout column(Context c) {
+        LinearLayout l = new LinearLayout(c);
+        l.setOrientation(LinearLayout.VERTICAL);
+        return l;
+    }
+
+    /** A dark card (background CARD, 13x11 dp padding). */
+    public static LinearLayout card(Context c) {
+        LinearLayout l = column(c);
+        l.setBackgroundColor(CARD);
+        l.setPadding(dp(c, 13), dp(c, 11), dp(c, 13), dp(c, 11));
+        return l;
+    }
+
+    public static TextView text(Context c, CharSequence s, float sp, int color) {
+        TextView t = new TextView(c);
+        t.setText(s);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        return t;
+    }
+
+    /** Screen title: 24 sp bold. */
+    public static TextView title(Context c, CharSequence s) {
+        TextView t = text(c, s, 24, TEXT);
+        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        return t;
+    }
+
+    /** Section heading: 15 sp bold. */
+    public static TextView heading(Context c, CharSequence s) {
+        TextView t = text(c, s, 15, TEXT);
+        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        return t;
+    }
+
+    /** Secondary line: 12 sp dim. */
+    public static TextView note(Context c, CharSequence s) {
+        return text(c, s, 12, DIM);
+    }
+
+    /** Button in the launcher style: text color TEXT on the given background, 8x7 dp padding. */
+    public static Button button(Context c, CharSequence s, int background, float sp) {
+        Button b = new Button(c);
+        b.setText(s);
+        b.setTextColor(TEXT);
+        b.setTextSize(sp);
+        b.setBackgroundColor(background);
+        b.setPadding(dp(c, 8), dp(c, 7), dp(c, 8), dp(c, 7));
+        return b;
+    }
+
+    /** Adds a view to a vertical column, full width, with the given top margin in dp. */
+    public static void add(LinearLayout root, View v, float topDp) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        p.topMargin = dp(v.getContext(), topDp);
+        root.addView(v, p);
+    }
+
+    /** Layout params for a row member: wrap content, left margin in dp, vertically centered. */
+    public static void inner(View v, float leftDp) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        p.leftMargin = dp(v.getContext(), leftDp);
+        p.gravity = android.view.Gravity.CENTER_VERTICAL;
+        v.setLayoutParams(p);
+    }
+
+    /** Indented dialog body: the given message view with a progress bar under it. */
+    public static LinearLayout progressBox(Context c, TextView message) {
+        LinearLayout box = column(c);
+        box.setPadding(dp(c, 10), dp(c, 6), dp(c, 10), dp(c, 6));
+        box.addView(message);
+        android.widget.ProgressBar pb = new android.widget.ProgressBar(c);
+        pb.setIndeterminate(true);
+        add(box, pb, 3);
+        return box;
+    }
+}

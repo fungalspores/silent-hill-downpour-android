@@ -18,3 +18,9 @@ Java_com_fspores_downpour_GameActivity_nativeFrameCounters(JNIEnv* env, jobject)
   if (arr != nullptr) env->SetLongArrayRegion(arr, 0, 2, values);
   return arr;
 }
+
+// Current dynamic-resolution percent (100 = full 720p) for the launcher's band diagnostics.
+extern "C" JNIEXPORT jint JNICALL
+Java_com_fspores_downpour_GameActivity_nativeDrsPercent(JNIEnv*, jobject) {
+  return jint(rex::perf::GetRenderInfo().percent);
+}

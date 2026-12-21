@@ -1,4 +1,4 @@
-package com.fspores.downpour;
+package com.fspores.downpour.core;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -7,6 +7,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
+import com.fspores.downpour.*;
+import com.fspores.downpour.core.*;
 
 /** Minimal line-based TOML editor for the runtime config (shd.toml): keeps comments, sets key = value. */
 public final class TomlEditor {

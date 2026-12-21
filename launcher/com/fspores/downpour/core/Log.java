@@ -1,4 +1,4 @@
-package com.fspores.downpour;
+package com.fspores.downpour.core;
 
 import android.content.Context;
 import java.io.File;
@@ -8,6 +8,8 @@ import java.io.StringWriter;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import com.fspores.downpour.*;
+import com.fspores.downpour.core.*;
 
 /** Persistent file logger (HONOR encrypts logcat). File: <appDir>/logs/launcher.log */
 public final class Log {

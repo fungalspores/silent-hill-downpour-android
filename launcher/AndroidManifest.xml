@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.fspores.downpour"
-    android:versionCode="17"
-    android:versionName="0.3.0">
+    android:versionCode="18"
+    android:versionName="0.3.1">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -17,9 +17,17 @@
         android:hasCode="true"
         android:extractNativeLibs="true"
         android:allowBackup="false"
+        android:hasFragileUserData="true"
+        android:localeConfig="@xml/locales_config"
         android:appCategory="game"
         android:isGame="true"
         android:theme="@style/AppTheme">
+
+        <!-- Android 16+ ignores orientation and aspect-ratio restrictions on large screens
+             (>= 600 dp) unless the app opts out; the game must stay landscape. -->
+        <property
+            android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
+            android:value="true" />
 
         <activity
             android:name=".LauncherActivity"

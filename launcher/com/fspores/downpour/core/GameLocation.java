@@ -1,4 +1,4 @@
-package com.fspores.downpour;
+package com.fspores.downpour.core;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -7,6 +7,8 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import com.fspores.downpour.*;
+import com.fspores.downpour.core.*;
 
 /**
  * Where the extracted game lives: internal storage by default, or the
@@ -70,7 +72,7 @@ public final class GameLocation {
         long total = countFiles(src);
         long[] done = {0};
         copyTree(src, dst, done, progress);
-        deleteRecursively(src);
+        Io.deleteRecursively(src);
         return total;
     }
 
@@ -88,7 +90,7 @@ public final class GameLocation {
             if (ch == null) throw new IOException("listFiles failed: " + src);
             for (File c : ch) copyTree(c, new File(dst, c.getName()), done, progress);
         } else {
-            DriverRepository.copy(src, dst);
+            Io.copy(src, dst);
             done[0]++;
             if (progress != null) progress.accept(done[0]);
         }
@@ -107,10 +109,4 @@ public final class GameLocation {
         return null;
     }
 
-    static void deleteRecursively(File f) {
-        File[] ch = f.listFiles();
-        if (ch != null) for (File c : ch) deleteRecursively(c);
-        //noinspection ResultOfMethodCallIgnored
-        f.delete();
-    }
 }

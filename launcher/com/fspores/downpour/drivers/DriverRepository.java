@@ -1,4 +1,4 @@
-package com.fspores.downpour;
+package com.fspores.downpour.drivers;
 
 import android.content.Context;
 import android.os.Build;
@@ -9,6 +9,9 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.*;
 import java.util.zip.*;
+import com.fspores.downpour.*;
+import com.fspores.downpour.core.*;
+import com.fspores.downpour.drivers.*;
 
 /**
  * Driver manager following the Bonfire/ADPKG conventions:
@@ -55,6 +58,9 @@ public final class DriverRepository {
         new Source("JimVulkan", "mali-panvk", "PanVK Mali — JimVulkan"),
     };
 
+    /** Vulkan 1.1 as reported by PackageManager (android.hardware.vulkan.version). */
+    public static final int VULKAN_1_1 = 0x00401000;
+
     private final File driversDir;   // <appDir>/drivers
     private final File activeDir;    // <appDir>/driver
 
@@ -70,7 +76,7 @@ public final class DriverRepository {
         File marker = new File(activeDir, ".active_name");
         if (!marker.isFile()) return null;
         try {
-            String s = new String(readAll(marker)).trim();
+            String s = new String(Io.readAll(marker)).trim();
             return s.isEmpty() ? null : s;
         } catch (IOException e) {
             return null;
@@ -87,14 +93,14 @@ public final class DriverRepository {
         File src = new File(driversDir, name);
         File[] sos = src.listFiles((d, n) -> n.endsWith(".so") && !n.startsWith("."));
         if (sos == null || sos.length == 0) throw new IOException("нет .so в " + name);
-        deleteRecursively(activeDir);
+        Io.deleteRecursively(activeDir);
         activeDir.mkdirs();
-        for (File so : sos) copy(so, new File(activeDir, so.getName()));
-        writeAll(new File(activeDir, ".active_name"), name.getBytes("UTF-8"));
+        for (File so : sos) Io.copy(so, new File(activeDir, so.getName()));
+        Io.writeAll(new File(activeDir, ".active_name"), name.getBytes("UTF-8"));
     }
 
     public void clearActive() {
-        deleteRecursively(activeDir);
+        Io.deleteRecursively(activeDir);
     }
 
     /** Reason of the last failed driver load (set by GameActivity when the game rejects it). */
@@ -102,7 +108,7 @@ public final class DriverRepository {
         File f = new File(activeDir, ".failed");
         if (!f.isFile()) return null;
         try {
-            String s = new String(readAll(f)).trim();
+            String s = new String(Io.readAll(f)).trim();
             f.delete();
             return s;
         } catch (IOException e) {
@@ -127,7 +133,7 @@ public final class DriverRepository {
             File meta = new File(d, "meta.json");
             if (meta.isFile()) {
                 try {
-                    JSONObject m = new JSONObject(new String(readAll(meta)));
+                    JSONObject m = new JSONObject(new String(Io.readAll(meta)));
                     in.meta = m.optString("vendor", "") + " " + m.optString("driverVersion", "");
                 } catch (Exception ignored) { }
             }
@@ -137,7 +143,7 @@ public final class DriverRepository {
     }
 
     public void delete(String name) {
-        deleteRecursively(new File(driversDir, name));
+        Io.deleteRecursively(new File(driversDir, name));
     }
 
     // ---------- install ----------
@@ -151,7 +157,7 @@ public final class DriverRepository {
         String name = suggestedName == null || suggestedName.trim().isEmpty()
                 ? "driver-" + System.currentTimeMillis() : sanitize(suggestedName);
         File outDir = uniqueDir(new File(driversDir, name));
-        deleteRecursively(outDir);
+        Io.deleteRecursively(outDir);
         outDir.mkdirs();
 
         String metaJson = null, libraryName = null;
@@ -172,14 +178,14 @@ public final class DriverRepository {
                 String flat = en.substring(en.lastIndexOf('/') + 1);
 
                 if (flat.equals("meta.json")) {
-                    metaJson = new String(readStream(zis, (int) Math.min(e.getSize(), 1 << 20)), "UTF-8");
+                    metaJson = new String(Io.readStream(zis, (int) Math.min(e.getSize(), 1 << 20)), "UTF-8");
                     continue;
                 }
                 if (!flat.endsWith(".so")) continue;
 
                 File out = new File(outDir, flat);
                 try (FileOutputStream fos = new FileOutputStream(out)) {
-                    pipe(zis, fos);
+                    Io.pipe(zis, fos);
                 }
                 out.setReadable(true, false);
                 out.setExecutable(true, false);
@@ -192,7 +198,7 @@ public final class DriverRepository {
         }
 
         if (err[0] != null || soCount == 0) {
-            deleteRecursively(outDir);
+            Io.deleteRecursively(outDir);
             if (err[0] == null) err[0] = "в ZIP нет .so файлов";
             return null;
         }
@@ -206,11 +212,11 @@ public final class DriverRepository {
                 if (lib != null && !lib.isEmpty() && new File(outDir, lib).isFile()) libraryName = lib;
                 int minApi = m.optInt("minApi", 0);
                 if (minApi > 0 && minApi > Build.VERSION.SDK_INT) {
-                    deleteRecursively(outDir);
+                    Io.deleteRecursively(outDir);
                     err[0] = "драйверу нужен Android API " + minApi + " (у вас " + Build.VERSION.SDK_INT + ")";
                     return null;
                 }
-                writeAll(new File(outDir, "meta.json"), metaJson.getBytes("UTF-8"));
+                Io.writeAll(new File(outDir, "meta.json"), metaJson.getBytes("UTF-8"));
             } catch (Exception ignored) { }
         }
         return outDir.getName();
@@ -223,7 +229,7 @@ public final class DriverRepository {
         outDir.mkdirs();
         File out = new File(outDir, sanitize(fileName));
         try (FileOutputStream fos = new FileOutputStream(out)) {
-            pipe(in, fos);
+            Io.pipe(in, fos);
         }
         out.setReadable(true, false);
         out.setExecutable(true, false);
@@ -242,7 +248,7 @@ public final class DriverRepository {
         int code = c.getResponseCode();
         if (code == 429) throw new IOException("GitHub лимит — попробуйте позже");
         if (code != 200) throw new IOException("HTTP " + code);
-        String body = new String(readStream(c.getInputStream(), 1 << 22), "UTF-8");
+        String body = new String(Io.readStream(c.getInputStream(), 1 << 22), "UTF-8");
         JSONArray arr = new JSONArray(body);
         List<Release> out = new ArrayList<>();
         for (int i = 0; i < arr.length(); i++) {
@@ -284,13 +290,39 @@ public final class DriverRepository {
 
     public static String gpuModel() {
         try (BufferedReader r = new BufferedReader(new FileReader("/sys/class/kgsl/kgsl-3d0/gpu_model"))) {
-            return r.readLine().trim();
-        } catch (Exception e) {
+            String m = r.readLine();
+            if (m != null && !m.trim().isEmpty()) return m.trim();
+        } catch (Exception ignored) {
+        }
+        return glRenderer();
+    }
+
+    /** Vendor-neutral GPU name from EGL (works on Mali / PowerVR / older Adreno too). */
+    public static String glRenderer() {
+        try {
+            android.opengl.EGLDisplay d = android.opengl.EGL14.eglGetDisplay(android.opengl.EGL14.EGL_DEFAULT_DISPLAY);
+            int[] ver = new int[2];
+            if (!android.opengl.EGL14.eglInitialize(d, ver, 0, ver, 1)) return null;
+            String r = android.opengl.EGL14.eglQueryString(d, 0x3085 /* EGL_RENDERER */);
+            android.opengl.EGL14.eglTerminate(d);
+            return r != null && !r.trim().isEmpty() ? r.trim() : null;
+        } catch (Throwable t) {
             return null;
         }
     }
 
-    /** Human hint (localized): which Turnip level fits this GPU. */
+    /** Vulkan version reported by the system (e.g. 0x00401000 = 1.1), 0 when absent. */
+    public static int vulkanVersion(Context ctx) {
+        try {
+            for (android.content.pm.FeatureInfo f : ctx.getPackageManager().getSystemAvailableFeatures()) {
+                if ("android.hardware.vulkan.version".equals(f.name)) return f.version;
+            }
+        } catch (Exception ignored) {
+        }
+        return 0;
+    }
+
+    /** Human hint (localized): which Turnip level fits this GPU, or that there is none for it. */
     public static String gpuHintRes(Context ctx) {
         String m = gpuModel();
         if (m == null) return null;
@@ -299,6 +331,10 @@ public final class DriverRepository {
                 || m.contains("840") || m.contains("829")) return ctx.getString(R.string.hint_gen8);
         if (m.contains("730") || m.contains("740") || m.contains("750") || m.contains("760")) return ctx.getString(R.string.hint_gen7);
         if (m.contains("620") || m.contains("630") || m.contains("640") || m.contains("650") || m.contains("660")) return ctx.getString(R.string.hint_gen6);
+        if (m.contains("mali") || m.contains("midgard") || m.contains("bifrost") || m.contains("valhall") || m.contains("immortalis")) {
+            return ctx.getString(R.string.hint_mali, m);
+        }
+        if (m.contains("powervr") || m.contains("rogue") || m.contains("maleo")) return ctx.getString(R.string.hint_powervr, m);
         return m;
     }
 
@@ -312,50 +348,6 @@ public final class DriverRepository {
         if (m.contains("730") || m.contains("740") || m.contains("750") || m.contains("760")) return "Adreno 7xx (Gen7)";
         if (m.contains("620") || m.contains("630") || m.contains("640") || m.contains("650") || m.contains("660")) return "Adreno 6xx (Gen6)";
         return m;
-    }
-
-    static void deleteRecursively(File f) {
-        if (f == null || !f.exists()) return;
-        File[] ch = f.listFiles();
-        if (ch != null) for (File c : ch) deleteRecursively(c);
-        //noinspection ResultOfMethodCallIgnored
-        f.delete();
-    }
-
-    static void copy(File src, File dst) throws IOException {
-        try (FileInputStream in = new FileInputStream(src); FileOutputStream out = new FileOutputStream(dst)) {
-            pipe(in, out);
-        }
-        dst.setReadable(true, false);
-        dst.setExecutable(true, false);
-    }
-
-    static void pipe(InputStream in, OutputStream out) throws IOException {
-        byte[] buf = new byte[256 * 1024];
-        int r;
-        while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
-    }
-
-    static byte[] readAll(File f) throws IOException {
-        try (FileInputStream in = new FileInputStream(f);
-             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            pipe(in, out);
-            return out.toByteArray();
-        }
-    }
-
-    static void writeAll(File f, byte[] data) throws IOException {
-        try (FileOutputStream out = new FileOutputStream(f)) {
-            out.write(data);
-        }
-    }
-
-    static byte[] readStream(InputStream in, int limit) throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        byte[] buf = new byte[64 * 1024];
-        int r;
-        while ((r = in.read(buf)) > 0 && out.size() < limit) out.write(buf, 0, r);
-        return out.toByteArray();
     }
 
     static File uniqueDir(File d) {

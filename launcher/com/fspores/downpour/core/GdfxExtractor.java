@@ -1,9 +1,11 @@
-package com.fspores.downpour;
+package com.fspores.downpour.core;
 
 import java.io.EOFException;
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
+import com.fspores.downpour.*;
+import com.fspores.downpour.core.*;
 
 /**
  * XDVDFS (GDFX) extractor for Xbox 360 ISO images.

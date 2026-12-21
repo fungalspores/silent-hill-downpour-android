@@ -9,12 +9,14 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.File;
 import java.util.List;
 import java.util.Locale;
+import com.fspores.downpour.achievements.*;
+import com.fspores.downpour.core.*;
+import com.fspores.downpour.ui.*;
 
 /** Achievements read from the XDBF the runtime exports into the user data folder. */
 public class AchievementsActivity extends LocaleHelper.LocalizedActivity {
@@ -31,34 +33,22 @@ public class AchievementsActivity extends LocaleHelper.LocalizedActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(BG);
+        Ui.systemBars(this);
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(BG);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(40, 56, 40, 40);
-        scroll.addView(root);
-
-        TextView title = new TextView(this);
-        title.setText(R.string.achievements);
-        title.setTextSize(24);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setTextColor(TEXT);
-        root.addView(title);
+        LinearLayout root = Ui.column(this);
+        root.addView(Ui.title(this, getString(R.string.achievements)));
 
         progress = new ProgressBar(this);
         LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        pp.topMargin = 24;
+        pp.topMargin = Ui.dp(this, 10);
         pp.gravity = Gravity.CENTER_HORIZONTAL;
         progress.setLayoutParams(pp);
         root.addView(progress);
 
-        list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
+        list = Ui.column(this);
         root.addView(list);
-        setContentView(scroll);
+        Ui.showColumn(this, root);
 
         new Thread(this::load, "achievements").start();
     }
@@ -83,11 +73,8 @@ public class AchievementsActivity extends LocaleHelper.LocalizedActivity {
         runOnUiThread(() -> {
             progress.setVisibility(View.GONE);
             if (parsed[0] == null) {
-                TextView t = new TextView(this);
-                t.setText(error[0] != null ? "✗ " + error[0] : getString(R.string.ach_missing));
-                t.setTextColor(DIM);
-                t.setTextSize(14);
-                t.setPadding(0, 24, 0, 0);
+                TextView t = Ui.text(this, error[0] != null ? "✗ " + error[0] : getString(R.string.ach_missing), 14, Ui.DIM);
+                t.setPadding(0, Ui.dp(this, 10), 0, 0);
                 list.addView(t);
                 return;
             }
@@ -110,7 +97,7 @@ public class AchievementsActivity extends LocaleHelper.LocalizedActivity {
         // header: icon + title + progress
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setPadding(0, 20, 0, 8);
+        header.setPadding(Ui.dp(this, 0), Ui.dp(this, 8), Ui.dp(this, 0), Ui.dp(this, 3));
         list.addView(header);
         if (p.titleIcon != null) {
             Bitmap bm = BitmapFactory.decodeByteArray(p.titleIcon, 0, p.titleIcon.length);
@@ -118,7 +105,7 @@ public class AchievementsActivity extends LocaleHelper.LocalizedActivity {
                 android.widget.ImageView iv = new android.widget.ImageView(this);
                 int px = (int) (72 * getResources().getDisplayMetrics().density);
                 LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(px, px);
-                ip.rightMargin = 24;
+                ip.rightMargin = Ui.dp(this, 10);
                 iv.setLayoutParams(ip);
                 iv.setImageBitmap(Bitmap.createScaledBitmap(bm, px, px, true));
                 header.addView(iv);
@@ -145,10 +132,10 @@ public class AchievementsActivity extends LocaleHelper.LocalizedActivity {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setBackgroundColor(CARD);
-            row.setPadding(20, 16, 20, 16);
+            row.setPadding(Ui.dp(this, 8), Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 6));
             LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            rp.topMargin = 10;
+            rp.topMargin = Ui.dp(this, 4);
             row.setLayoutParams(rp);
             list.addView(row);
 
@@ -156,7 +143,7 @@ public class AchievementsActivity extends LocaleHelper.LocalizedActivity {
             android.widget.ImageView icon = new android.widget.ImageView(this);
             int px = (int) (56 * getResources().getDisplayMetrics().density);
             LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(px, px);
-            ip.rightMargin = 20;
+            ip.rightMargin = Ui.dp(this, 8);
             ip.gravity = Gravity.CENTER_VERTICAL;
             icon.setLayoutParams(ip);
             if (img != null) {

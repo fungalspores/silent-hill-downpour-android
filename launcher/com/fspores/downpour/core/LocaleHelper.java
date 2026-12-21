@@ -1,4 +1,4 @@
-package com.fspores.downpour;
+package com.fspores.downpour.core;
 
 import android.app.Activity;
 import android.content.Context;
@@ -6,6 +6,8 @@ import android.content.ContextWrapper;
 import android.content.res.Configuration;
 import android.content.SharedPreferences;
 import java.util.Locale;
+import com.fspores.downpour.*;
+import com.fspores.downpour.core.*;
 
 /**
  * Per-app language: "" = follow the system, otherwise a language tag ("en", "ru", ...).
