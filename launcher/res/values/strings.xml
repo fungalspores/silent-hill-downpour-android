@@ -91,4 +91,26 @@
     <string name="hint_powervr">%1$s — PowerVR: there is no Turnip for it, the system driver will be used (may not work)</string>
     <string name="warn_vulkan">The system does not report Vulkan 1.1 (needed by the game). A custom driver may add it.</string>
     <string name="build_number">build %1$d</string>
+
+    <!-- hidden section «Green lockers» (three taps on the version line) -->
+    <string name="lockers_title">Green lockers</string>
+    <string name="lockers_note">Pre-order bonus weapons. There are three green lockers in the game — each takes its own code and holds a pair of weapons.</string>
+    <string name="lockers_how">Hidden section: tap the version line on the home screen three times to open it.</string>
+    <string name="lockers_n">Locker %1$d</string>
+    <string name="locker1_a">Nail Gun</string>
+    <string name="locker1_b">Double Headed Axe</string>
+    <string name="locker2_a">Pistol .45</string>
+    <string name="locker2_b">Baseball Bat</string>
+    <string name="locker3_a">Rifle</string>
+    <string name="locker3_b">Golf Club</string>
+    <string name="locker1_where">Silent Hill entrance, after the Old Devil\'s Pit</string>
+    <string name="locker2_where">The second locker — further along the story</string>
+    <string name="locker3_where">The third locker — further along the story</string>
+    <string name="lockers_chip_todo">not emptied</string>
+    <string name="lockers_chip_done">emptied ✓</string>
+    <string name="lockers_hint">tap outside the sheet to hide it</string>
+    <plurals name="hidden_taps">
+        <item quantity="one">Hidden section: %1$d more tap on the version</item>
+        <item quantity="other">Hidden section: %1$d more taps on the version</item>
+    </plurals>
 </resources>

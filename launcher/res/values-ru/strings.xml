@@ -91,4 +91,28 @@
     <string name="hint_powervr">%1$s — PowerVR: Turnip для него нет, будет системный драйвер (может не работать)</string>
     <string name="warn_vulkan">Система не сообщает о Vulkan 1.1 (нужен игре). Кастомный драйвер может его добавить.</string>
     <string name="build_number">сборка %1$d</string>
+
+    <!-- скрытый раздел «Зелёные шкафчики» (три нажатия на строку версии) -->
+    <string name="lockers_title">Зелёные шкафчики</string>
+    <string name="lockers_note">Бонусное оружие из предзаказов. В игре три зелёных шкафа — на каждом вводится свой код, и внутри пара оружия.</string>
+    <string name="lockers_how">Раздел скрытый: открывается тремя нажатиями на версию на главном экране.</string>
+    <string name="lockers_n">Шкафчик %1$d</string>
+    <string name="locker1_a">Гвоздомет</string>
+    <string name="locker1_b">Двусторонняя секира</string>
+    <string name="locker2_a">Пистолет .45</string>
+    <string name="locker2_b">Бейсбольная бита</string>
+    <string name="locker3_a">Винтовка</string>
+    <string name="locker3_b">Клюшка для гольфа</string>
+    <string name="locker1_where">Вход в Сайлент-Хилл после Старой Дьявольской шахты</string>
+    <string name="locker2_where">Второй шкафчик — по ходу сюжета</string>
+    <string name="locker3_where">Третий шкафчик — по ходу сюжета</string>
+    <string name="lockers_chip_todo">не открыл</string>
+    <string name="lockers_chip_done">открыл ✓</string>
+    <string name="lockers_hint">нажми вне листа, чтобы скрыть</string>
+    <plurals name="hidden_taps">
+        <item quantity="one">Скрытый раздел: ещё %1$d нажатие на версию</item>
+        <item quantity="few">Скрытый раздел: ещё %1$d нажатия на версию</item>
+        <item quantity="many">Скрытый раздел: ещё %1$d нажатий на версию</item>
+        <item quantity="other">Скрытый раздел: ещё %1$d нажатия на версию</item>
+    </plurals>
 </resources>

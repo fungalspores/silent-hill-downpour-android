@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -18,6 +19,7 @@ import com.fspores.downpour.core.GameLocation;
 import com.fspores.downpour.core.LocaleHelper;
 import com.fspores.downpour.core.Log;
 import com.fspores.downpour.drivers.DriverRepository;
+import com.fspores.downpour.ui.LockersSheet;
 import com.fspores.downpour.ui.Ui;
 
 /** Home screen: status, PLAY, ISO import, the other screens, game storage, language. */
@@ -107,9 +109,7 @@ public class LauncherActivity extends LocaleHelper.LocalizedActivity {
             version = "v" + pi.versionName + " (" + getString(R.string.build_number, pi.getLongVersionCode()) + ")";
         } catch (Exception ignored) {
         }
-        TextView ver = Ui.note(this, version);
-        ver.setPadding(0, 0, 0, Ui.dp(this, 11));
-        root.addView(ver);
+        root.addView(versionRow(version));
 
         // game card: status + PLAY
         LinearLayout card = Ui.card(this);
@@ -153,6 +153,64 @@ public class LauncherActivity extends LocaleHelper.LocalizedActivity {
         foot.addView(dn);
 
         Ui.showColumn(this, root, 19, 14, 19, 19);
+    }
+
+    // ---- hidden section: three taps on the version line open «Зелёные шкафчики» (ui.LockersSheet) ----
+
+    private static final int HIDDEN_TAPS = 3;
+    private static final long HIDDEN_TAP_WINDOW_MS = 1600;
+    private int hiddenTaps;
+    private View[] tapDots;
+    private final android.os.Handler hiddenHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable hiddenReset = () -> {
+        hiddenTaps = 0;
+        showTapDots(0);
+    };
+
+    private View versionRow(String version) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setPadding(Ui.dp(this, 10), Ui.dp(this, 6), Ui.dp(this, 10), Ui.dp(this, 6));
+        row.addView(Ui.note(this, version));
+        tapDots = new View[HIDDEN_TAPS];
+        for (int i = 0; i < HIDDEN_TAPS; i++) {
+            View dot = new View(this);
+            android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+            d.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            d.setColor(Ui.ACCENT);
+            dot.setBackground(d);
+            LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(Ui.dp(this, 6), Ui.dp(this, 6));
+            dp.leftMargin = Ui.dp(this, 4);
+            row.addView(dot, dp);
+            tapDots[i] = dot;
+        }
+        showTapDots(0);
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rp.bottomMargin = Ui.dp(this, 5);
+        row.setLayoutParams(rp);
+        row.setOnClickListener(v -> onVersionTap());
+        return row;
+    }
+
+    private void onVersionTap() {
+        hiddenTaps++;
+        showTapDots(hiddenTaps);
+        hiddenHandler.removeCallbacks(hiddenReset);
+        if (hiddenTaps >= HIDDEN_TAPS) {
+            hiddenReset.run();
+            LockersSheet.show(this);
+            return;
+        }
+        int left = HIDDEN_TAPS - hiddenTaps;
+        Toast.makeText(this, getResources().getQuantityString(R.plurals.hidden_taps, left, left), Toast.LENGTH_SHORT).show();
+        hiddenHandler.postDelayed(hiddenReset, HIDDEN_TAP_WINDOW_MS);
+    }
+
+    private void showTapDots(int n) {
+        if (tapDots == null) return;
+        for (int i = 0; i < tapDots.length; i++) tapDots[i].setAlpha(i < n ? 1f : 0.22f);
     }
 
     private Button button(int textRes, android.view.View.OnClickListener l) {
