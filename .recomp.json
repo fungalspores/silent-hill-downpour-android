@@ -1,0 +1,22 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Silent Hill: Downpour",
+  "system": "Xbox 360",
+  "type": "recomp",
+  "original": { "region": "USA, EUR", "sha1": "1925fbecc0b2334a9fd603c999c526e9fdfe6a3c" },
+  "project": "Silent Hill: Downpour for Android",
+  "status": "released",
+  "targets": ["Android"],
+  "toolchain": "ReXGlue SDK",
+  "approach": "Static recompilation of the Xbox 360 binary; Xenos GPU emulated through Vulkan (Adreno/Turnip), custom Android launcher",
+  "maintainers": [{ "name": "FSpores", "link": "https://github.com/fungalspores" }],
+  "links": [
+    { "label": "Telegram", "url": "https://t.me/FSpores" },
+    { "label": "Recompa", "url": "https://recompa.app/port/silent-hill-downpour/" }
+  ],
+  "help": [
+    "Performance of dynamic lights (flashlight) under the Xenos EDRAM emulation",
+    "Mali GPUs (black screen at start, logs needed)"
+  ],
+  "notes": "Playable start to finish with an Android launcher: imports a retail XDVDFS ISO, extracts the game data, custom Vulkan drivers (Turnip), dynamic resolution, achievements, EN/RU UI. Scenes with the flashlight drop to 30 FPS at 50% render scale on Adreno 722; Mali not supported yet. The app needs the player's own ISO; nothing from the game is distributed."
+}
