@@ -9,7 +9,7 @@
   "type": "recomp",
   "upstream": "https://github.com/fungalspores/silent-hill-downpour-android",
   "license": "GPL-3.0-only",
-  "description": "Нативный статический рекомпилер-порт Silent Hill: Downpour (Xbox 360) для Android на ReXGlue SDK: Vulkan, кастомные драйверы (Turnip/RADV/PanVK или свой ZIP), динамическое разрешение, ачивки, английский и русский интерфейс.",
+  "description": "Нативный статический рекомпилер-порт Silent Hill: Downpour (Xbox 360) для Android на ReXGlue SDK: Vulkan, кастомные драйверы (Turnip/RADV/PanVK или свой ZIP), динамическое разрешение, ачивки, английский и русский интерфейс. Производительность: с фонариком и зажигалкой стабильные 30 FPS держатся на разрешении 50–60%. Точные показатели зависят от мощности конкретного устройства.",
   "genres": [
     "horror",
     "action",
