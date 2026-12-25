@@ -1,6 +1,7 @@
 # Silent Hill: Downpour — Android (ReXGlue)
 
 [![Available on Recompa](https://recompa.app/badge-en.svg)](https://recompa.app/)
+[![Add to Obtainium / ObtainX](https://img.shields.io/badge/-Add%20to%20Obtainium%20%2F%20ObtainX-5794D0?logo=github&logoColor=white)](obtainium://add/https%3A%2F%2Fgithub.com%2Ffungalspores%2Fsilent-hill-downpour-android)
 [![GitHub release](https://img.shields.io/github/v/release/fungalspores/silent-hill-downpour-android)](https://github.com/fungalspores/silent-hill-downpour-android/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
@@ -41,7 +42,9 @@ ARM64, Vulkan 1.1+. Gamepad or keyboard required (no touch controls yet). Credit
 
 ## Установка
 
-1. Скачайте APK из [Releases](../../releases) (или через Recompa) и установите.
+1. Скачайте APK из [Releases](../../releases) (или через Recompa) и установите. Чтобы получать
+   обновления автоматически — нажмите бейдж **«Add to Obtainium / ObtainX»** вверху страницы
+   (приложение добавится само; обновления придут из GitHub Releases).
 2. Откройте лаунчер → **«⬇ Импорт ISO»** → выберите свой дамп `Silent Hill Downpour X360.iso`
    (SHA-1 `1925fbecc0b2334a9fd603c999c526e9fdfe6a3c`). Подождите распаковки (~4.5 ГБ; образ
    сначала копируется в данные приложения — нужно ~5 ГБ свободного места). Если игра у вас уже
