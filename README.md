@@ -1,7 +1,7 @@
 # Silent Hill: Downpour — Android (ReXGlue)
 
 [![Available on Recompa](https://recompa.app/badge-en.svg)](https://recompa.app/)
-[![Add to Obtainium / ObtainX](https://img.shields.io/badge/-Add%20to%20Obtainium%20%2F%20ObtainX-5794D0?logo=github&logoColor=white)](obtainium://add/https%3A%2F%2Fgithub.com%2Ffungalspores%2Fsilent-hill-downpour-android)
+[![Add to Obtainium / ObtainX](https://img.shields.io/badge/-Add%20to%20Obtainium%20%2F%20ObtainX-5794D0?logo=github&logoColor=white)](https://fungalspores.github.io/silent-hill-downpour-android/obtainium.html)
 [![GitHub release](https://img.shields.io/github/v/release/fungalspores/silent-hill-downpour-android)](https://github.com/fungalspores/silent-hill-downpour-android/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
