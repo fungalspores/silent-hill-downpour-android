@@ -18,8 +18,9 @@
 
 Native static-recompilation port of **Silent Hill: Downpour** (Xbox 360) for Android built on the
 ReXGlue SDK (Vulkan, Turnip drivers, dynamic resolution, achievements, EN/RU UI). You need your own
-Xbox 360 ISO — no game files are included. Install the APK from [Releases](../../releases), open the
-launcher, tap **Import ISO**, optionally install a Turnip driver under **Vulkan drivers** (Adreno
+Xbox 360 ISO (or an already extracted game folder) — no game files are included. Install the APK from
+[Releases](../../releases), open the launcher, tap **Import ISO** (or **Import game folder**), optionally
+install a Turnip driver under **Vulkan drivers** (Adreno
 8xx needs a Gen8 build, e.g. StevenMXZ Turnip Gen8 V41), then **PLAY**. Requirements: Android 11+,
 ARM64, Vulkan 1.1+. Gamepad or keyboard required (no touch controls yet). Credits: [CREDITS.md](CREDITS.md).
 
@@ -29,7 +30,7 @@ ARM64, Vulkan 1.1+. Gamepad or keyboard required (no touch controls yet). Credit
 
 | | |
 |---|---|
-| 🚀 Запуск | Импорт ISO прямо из лаунчера (XDVDFS/GDFX, 1329 файлов за секунды), игра хранится в данных приложения или на карте памяти («Место игры») |
+| 🚀 Запуск | Импорт ISO прямо из лаунчера (XDVDFS/GDFX, 1329 файлов за секунды) или папки с уже распакованной игрой; непонятный файл опознаётся (GOD/UDF/архив/битый дамп) с подсказкой; игра хранится в данных приложения или на карте памяти («Место игры») |
 | 🛠 Драйверы Vulkan | Системный / скачать Turnip (9 репозиториев сообщества) / импорт своего ZIP (ADPKG) или `.so`; автоматический TU_DEBUG под SoC; откат на системный при неудаче |
 | 🎚 Графика | **Динамическое разрешение** (DRS): 3D рендерится на максимальном разрешении, которое держит целевой FPS (30/60), автоматически; present-effect (bilinear/CAS/SGSR); GPU Turbo; асинхронные шейдеры; TU_DEBUG |
 | 📈 FPS-оверлей | Счётчик кадров и мс в углу экрана |
@@ -42,7 +43,11 @@ ARM64, Vulkan 1.1+. Gamepad or keyboard required (no touch controls yet). Credit
 
 1. Скачайте APK из [Releases](../../releases) (или через Recompa) и установите.
 2. Откройте лаунчер → **«⬇ Импорт ISO»** → выберите свой дамп `Silent Hill Downpour X360.iso`
-   (SHA-1 `1925fbecc0b2334a9fd603c999c526e9fdfe6a3c`). Подождите распаковки (~4.5 ГБ).
+   (SHA-1 `1925fbecc0b2334a9fd603c999c526e9fdfe6a3c`). Подождите распаковки (~4.5 ГБ; образ
+   сначала копируется в данные приложения — нужно ~5 ГБ свободного места). Если игра у вас уже
+   распакована (папка с `default.xex` и `SHGame`), нажмите **«⬇ Импорт папки с игрой»** и выберите
+   эту папку — на уровень глубже тоже допустимо. Нужен именно redump-образ: «repack»/«extracted»-ISO
+   без файловой системы XDVDFS (напр., распространённый «(E)» на 7.84 ГБ с нулями в начале) не читается.
 3. **«🛠 Драйверы Vulkan»**: для Adreno выберите Turnip из списка (Adreno 8xx — Gen8 V41 /
    v27.0.0-R4; Adreno 6xx/7xx — v27.0.0-R4 или MrPurple; Retroid Pocket Duo / Adreno 722 —
    Turnip Duo v15.3 из репозитория chendo24) либо импортируйте свой ZIP. Списки в разделе

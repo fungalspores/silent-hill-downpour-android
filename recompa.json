@@ -32,7 +32,7 @@
       "delivery": {
         "mode": "in_app_picker"
       },
-      "instructions_md": "Откройте порт и нажмите «Импорт ISO» — выберите свой дамп Silent Hill: Downpour для Xbox 360. Игра распакуется в данные приложения (≈4.5 ГБ; на планшете/телефоне с картой памяти место можно сменить в «Место игры»). Для Adreno рекомендуется поставить Turnip-драйвер в разделе «Драйверы Vulkan» (Adreno 8xx — Turnip Gen8; Retroid Pocket Duo / Adreno 722 — Turnip Duo v15.3 из списка). Нужен Android 11+, ARM64, Vulkan 1.1+."
+      "instructions_md": "Откройте порт и нажмите «Импорт ISO» — выберите свой redump-дамп Silent Hill: Downpour для Xbox 360 (если игра уже распакована — «Импорт папки с игрой»). Игра скопируется в данные приложения (≈4.5 ГБ, нужно ~5 ГБ свободного места; на планшете/телефоне с картой памяти место можно сменить в «Место игры»). Для Adreno рекомендуется поставить Turnip-драйвер в разделе «Драйверы Vulkan» (Adreno 8xx — Turnip Gen8; Retroid Pocket Duo / Adreno 722 — Turnip Duo v15.3 из списка). Нужен Android 11+, ARM64, Vulkan 1.1+."
     }
   ]
 }
