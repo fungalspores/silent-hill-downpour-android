@@ -61,6 +61,7 @@ public class GameActivity extends SDLActivity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         Log.i(TAG, "GameActivity created, api " + Build.VERSION.SDK_INT);
         redirectStderrToFile();
+        logInputDevices();
         if (CvarsStore.get(this, "fps_overlay", false)) setupFpsOverlay();
         boolean band = getIntent() != null && getIntent().getBooleanExtra("band_detect", false);
         if (band || CvarsStore.get(this, "band_detect", false)) startBandDetector(0);
@@ -214,6 +215,30 @@ public class GameActivity extends SDLActivity {
 
     /** Counters from rexruntime: {guest VdSwap, host presents}. */
     public static native long[] nativeFrameCounters();
+
+    /** SHD: what Android itself sees of gamepads/joysticks at game start (issue reports: "controller
+     *  not working"). If a pad is missing here, it is a pairing/Android matter, not the port. */
+    private void logInputDevices() {
+        try {
+            int[] ids = android.view.InputDevice.getDeviceIds();
+            int pads = 0;
+            for (int id : ids) {
+                android.view.InputDevice d = android.view.InputDevice.getDevice(id);
+                if (d == null) continue;
+                int src = d.getSources();
+                boolean gamepad = (src & android.view.InputDevice.SOURCE_GAMEPAD) == android.view.InputDevice.SOURCE_GAMEPAD
+                        || (src & android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK;
+                if (!gamepad) continue;
+                pads++;
+                Log.i(TAG, "input device: id=" + id + " name=\"" + d.getName() + "\" vid=" + String.format("%04x", d.getVendorId())
+                        + " pid=" + String.format("%04x", d.getProductId()) + " sources=0x" + Integer.toHexString(src)
+                        + " axes=" + d.getMotionRanges().size());
+            }
+            Log.i(TAG, "input devices: " + pads + " gamepad(s)/joystick(s), " + ids.length + " total");
+        } catch (Throwable t) {
+            Log.d(TAG, "input device enumeration failed: " + t);
+        }
+    }
 
     /** SHD: driver/Mesa warnings (and Turnip Duo diagnostics) go to stderr only when stderr is
      *  a regular O_APPEND file. Point fd 2 at files/logs/stderr.log before the game loads. */
