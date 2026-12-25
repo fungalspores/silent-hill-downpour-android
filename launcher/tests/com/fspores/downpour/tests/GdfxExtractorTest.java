@@ -18,6 +18,10 @@ import java.util.List;
  */
 public final class GdfxExtractorTest {
 
+    private static final class Stop extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+    }
+
     private static final int SECTOR = 2048;
 
     private static final class Entry {
@@ -41,6 +45,92 @@ public final class GdfxExtractorTest {
 
     static void tests() throws Exception {
         TestKit.run("gdfx: tree with both no-child encodings and a nested directory", GdfxExtractorTest::extract);
+        TestKit.run("gdfx: shifted image (marker not at 0x10000) is found and extracted", GdfxExtractorTest::shifted);
+        TestKit.run("gdfx: rejection reasons for GOD / archive / empty files", GdfxExtractorTest::reasons);
+        String real = System.getProperty("shd.iso");
+        if (real != null) TestKit.run("gdfx: real image " + real, () -> realImage(real));
+    }
+
+    /** The user's disc image: validate + the real extraction path, stopped after 3 files. */
+    static void realImage(String path) throws Exception {
+        File out = Files.createTempDirectory("gdfx-real").toFile();
+        int[] n = {0};
+        try (RandomAccessFile raf = new RandomAccessFile(path, "r")) {
+            long vol = GdfxExtractor.validate(raf);
+            TestKit.checkEquals(0L, vol, "real image offset");
+            try {
+                GdfxExtractor.extractAll(raf, out, (file, done, total) -> {
+                    if (++n[0] >= 3) throw new Stop();
+                });
+            } catch (Stop stop) {
+                TestKit.check(n[0] == 3, "stopped after 3 files: " + n[0]);
+            }
+            TestKit.check(n[0] == 3, "real image extraction: " + n[0] + " files");
+        } finally {
+            com.fspores.downpour.core.Io.deleteRecursively(out);
+        }
+    }
+
+    /** The same synthetic image, but the volume starts at sector 40 instead of 32 (rebuilt/shifted container). */
+    static void shifted() throws Exception {
+        File iso = Files.createTempFile("shifted", ".iso").toFile();
+        File out = Files.createTempDirectory("gdfx-shifted").toFile();
+        try {
+            byte[] plain = new byte[300 * SECTOR];
+            System.arraycopy("MICROSOFT*XBOX*MEDIA".getBytes(StandardCharsets.US_ASCII), 0, plain, 32 * SECTOR, 20);
+            u32(plain, 32 * SECTOR + 0x14, 100);
+            Entry xex = new Entry("default.xex", false, 200, 11);
+            u32(plain, 32 * SECTOR + 0x18, writeTree(plain, 100, List.of(xex)));
+            put(plain, 200, "hello xex!!");
+            byte[] image = new byte[340 * SECTOR];
+            System.arraycopy(plain, 0, image, 8 * SECTOR, plain.length);   // shift by 8 sectors
+            Files.write(iso.toPath(), image);
+            try (RandomAccessFile raf = new RandomAccessFile(iso, "r")) {
+                long base = GdfxExtractor.validate(raf);
+                TestKit.checkEquals(8L * SECTOR, base, "shifted image offset (sector 0)");
+                GdfxExtractor.extractAll(raf, out, null);
+            }
+            TestKit.checkEquals("hello xex!!", read(new File(out, "default.xex")), "shifted default.xex content");
+        } finally {
+            //noinspection ResultOfMethodCallIgnored
+            iso.delete();
+            com.fspores.downpour.core.Io.deleteRecursively(out);
+        }
+    }
+
+    static void reasons() throws Exception {
+        File f = Files.createTempFile("reason", ".bin").toFile();
+        try {
+            byte[] big = new byte[2 << 20];
+            System.arraycopy("CON".getBytes(StandardCharsets.US_ASCII), 0, big, 0, 3);
+            Files.write(f.toPath(), big);
+            TestKit.checkEquals(com.fspores.downpour.core.NotAnIsoException.Reason.GOD_CONTAINER, reject(f), "CON -> GOD");
+            byte[] zip = new byte[2 << 20];
+            zip[0] = 'P'; zip[1] = 'K';
+            Files.write(f.toPath(), zip);
+            TestKit.checkEquals(com.fspores.downpour.core.NotAnIsoException.Reason.ARCHIVE, reject(f), "PK -> archive");
+            Files.write(f.toPath(), new byte[2 << 20]);
+            TestKit.checkEquals(com.fspores.downpour.core.NotAnIsoException.Reason.EMPTY_OR_TRUNCATED, reject(f), "zeros -> empty");
+            byte[] tiny = new byte[100 * SECTOR];                    // < 1 MB, no marker
+            Files.write(f.toPath(), tiny);
+            TestKit.checkEquals(com.fspores.downpour.core.NotAnIsoException.Reason.EMPTY_OR_TRUNCATED, reject(f), "tiny -> empty");
+            byte[] udf = new byte[2 << 20];
+            System.arraycopy("NSR02".getBytes(StandardCharsets.US_ASCII), 0, udf, 16 * SECTOR + 1, 5);
+            Files.write(f.toPath(), udf);
+            TestKit.checkEquals(com.fspores.downpour.core.NotAnIsoException.Reason.UDF_DISC, reject(f), "NSR02 -> UDF");
+        } finally {
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
+        }
+    }
+
+    private static com.fspores.downpour.core.NotAnIsoException.Reason reject(File f) throws Exception {
+        try (RandomAccessFile raf = new RandomAccessFile(f, "r")) {
+            GdfxExtractor.validate(raf);
+            throw new AssertionError("validate accepted " + f);
+        } catch (com.fspores.downpour.core.NotAnIsoException e) {
+            return e.reason;
+        }
     }
 
     static void extract() throws Exception {
@@ -93,8 +183,9 @@ public final class GdfxExtractorTest {
             try (RandomAccessFile raf = new RandomAccessFile(iso, "r")) {
                 GdfxExtractor.validate(raf);
                 throw new AssertionError("validate accepted a non-XDVDFS image");
-            } catch (IOException expected) {
-                TestKit.check(expected.getMessage().contains("GDFX"), "rejection message: " + expected.getMessage());
+            } catch (com.fspores.downpour.core.NotAnIsoException expected) {
+                TestKit.check(expected.reason == com.fspores.downpour.core.NotAnIsoException.Reason.EMPTY_OR_TRUNCATED,
+                        "rejection reason: " + expected.reason);
             }
         } finally {
             //noinspection ResultOfMethodCallIgnored

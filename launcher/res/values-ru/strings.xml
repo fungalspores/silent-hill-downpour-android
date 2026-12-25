@@ -26,6 +26,15 @@
     <string name="import_progress">Распаковка %1$d/%2$d · %3$s</string>
     <string name="import_done">Готово: %1$s</string>
     <string name="import_error">Ошибка импорта</string>
+    <string name="import_err_god">Это контейнер Games on Demand / Xbox LIVE (CON, LIVE или PIRS), а не образ диска. Конвертируйте его обратно в ISO (god2iso) или распакуйте (wxPirs / Le Fluffie) и скопируйте содержимое (default.xex и папку SHGame) в папку игры.</string>
+    <string name="import_err_udf">Это UDF / ISO9660-диск с данными, а не образ Xbox 360 (XDVDFS). Распакуйте его (extract-xiso или любой инструмент для Xbox 360 ISO) и скопируйте содержимое (default.xex и папку SHGame) в папку игры.</string>
+    <string name="import_err_archive">Это архив (zip / rar / 7z) или часть разрезанного образа (.iso.001), а не образ диска. Сначала распакуйте или склейте, затем импортируйте полученный ISO.</string>
+    <string name="import_err_empty">Файл не похож на образ диска: слишком короткий или в начале одни нули (незавершённый или плохой дамп). Снимите образ заново или распакуйте его на ПК и скопируйте содержимое (default.xex и папку SHGame) в папку игры.</string>
+    <string name="import_err_unknown">В файле не найден маркер XDVDFS (MICROSOFT*XBOX*MEDIA) — это не сырой образ диска Xbox 360. Распакуйте его на ПК (extract-xiso или любой инструмент для Xbox 360 ISO) и скопируйте содержимое (default.xex и папку SHGame) в папку игры.</string>
+    <string name="import_err_hint">Правильный образ весит 4,5–8,5 ГБ и в hex-редакторе показывает MICROSOFT*XBOX*MEDIA по смещению 0x10000.</string>
+    <string name="import_err_single_file">Вы выбрали отдельный файл из уже распакованной игры. Скопируйте папку игры целиком: default.xex и папка SHGame должны лежать прямо в папке игры (она указана в разделе «Место игры»), а не на уровень глубже.</string>
+    <string name="import_err_too_small">Файл слишком мал для образа диска (4,5–8,5 ГБ). Скорее всего, это часть архива, сохранение или не тот файл.</string>
+    <string name="import_err_nospace">Недостаточно места: образу нужно около %2$d МБ, а свободно только %1$d ГБ там, где установлена игра. Освободите место или выберите другое место игры.</string>
 
     <string name="lang_title">Язык</string>
     <string name="lang_system">Системный</string>
@@ -115,4 +124,7 @@
         <item quantity="many">Скрытый раздел: ещё %1$d нажатий на версию</item>
         <item quantity="other">Скрытый раздел: ещё %1$d нажатия на версию</item>
     </plurals>
+    <string name="memexport_coherent">Readback memexport для CPU (совместимость)</string>
+    <string name="memexport_coherent_sub">После каждой записи шейдера в память копировать результат, чтобы CPU его видел. Стоит ожидания GPU на каждый draw (дёргания на Turnip). По умолчанию выключено; включайте, только если игра читает результаты шейдеров из памяти.</string>
+    <string name="source_section">%1$s — файлов: %2$d</string>
 </resources>

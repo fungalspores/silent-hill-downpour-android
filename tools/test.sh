@@ -17,6 +17,8 @@ javac -source 17 -target 17 -nowarn \
   $SRC/com/fspores/downpour/core/Log.java \
   $SRC/com/fspores/downpour/core/TomlEditor.java \
   $SRC/com/fspores/downpour/core/GdfxExtractor.java \
+  $SRC/com/fspores/downpour/core/NotAnIsoException.java \
+  $SRC/com/fspores/downpour/core/NoSpaceException.java \
   $SRC/com/fspores/downpour/achievements/XdbfAchievements.java \
   $(find $SRC/tests -name '*.java' 2>/dev/null) $EXTRA
 java -cp "$OUT:$SRC/tests/stubs:$PLATFORM" com.fspores.downpour.tests.All

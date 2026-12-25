@@ -95,6 +95,26 @@ public final class GameData {
         //noinspection ResultOfMethodCallIgnored
         games.mkdirs();
         File isoCopy = new File(games, "import.iso");
+        // Fail fast before copying gigabytes: a disc image is never small, and the copy needs room.
+        long srcSize = -1;
+        try (InputStream probe = c.getContentResolver().openInputStream(uri)) {
+            if (probe != null) srcSize = probe.available();
+        } catch (IOException ignored) { }
+        String srcName = uri.getLastPathSegment() == null ? "" : uri.getLastPathSegment().toLowerCase(java.util.Locale.ROOT);
+        Log.i("Import", "source: name=" + srcName + " size=" + srcSize + " free=" + games.getFreeSpace()
+                + " display=" + c.getContentResolver().getType(uri));
+        if (srcSize >= 0 && srcSize < 64L << 20) {
+            throw new NotAnIsoException(
+                    srcName.endsWith(".xex") ? NotAnIsoException.Reason.SINGLE_FILE
+                            : NotAnIsoException.Reason.TOO_SMALL,
+                    srcSize + " bytes");
+        }
+        if (srcSize > 0) {
+            long free = games.getFreeSpace();
+            if (free > 0 && free < srcSize + (256L << 20)) {
+                throw new NoSpaceException(free, srcSize);
+            }
+        }
         try {
             long t0 = System.currentTimeMillis();
             try (InputStream in = c.getContentResolver().openInputStream(uri);
@@ -103,16 +123,22 @@ public final class GameData {
                 byte[] buf = new byte[1024 * 1024];
                 long total = 0;
                 int r;
+                long nextLog = 256L << 20;
                 while ((r = in.read(buf)) > 0) {
                     out.write(buf, 0, r);
                     total += r;
+                    if (total >= nextLog) {
+                        Log.i("Import", "copying: " + (total >> 20) + " MB, free " + (games.getFreeSpace() >> 20) + " MB");
+                        nextLog += 256L << 20;
+                    }
                     progress.update(c.getString(R.string.import_copying, total / 1048576));
                 }
                 Log.i("Import", "copied " + total + " bytes in " + (System.currentTimeMillis() - t0) + " ms");
             }
             progress.update(c.getString(R.string.import_gdfx));
             try (RandomAccessFile raf = new RandomAccessFile(isoCopy, "r")) {
-                GdfxExtractor.validate(raf);
+                long vol = GdfxExtractor.validate(raf);
+                if (vol != 0) Log.i("Import", "XDVDFS image starts at offset " + vol + " (embedded/shifted)");
             }
             Log.i("Import", "GDFX valid, extracting to " + gameDir(c));
             progress.update(c.getString(R.string.import_extracting));

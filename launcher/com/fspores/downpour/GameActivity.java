@@ -60,6 +60,7 @@ public class GameActivity extends SDLActivity {
         Ui.lightBars(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         Log.i(TAG, "GameActivity created, api " + Build.VERSION.SDK_INT);
+        redirectStderrToFile();
         if (CvarsStore.get(this, "fps_overlay", false)) setupFpsOverlay();
         boolean band = getIntent() != null && getIntent().getBooleanExtra("band_detect", false);
         if (band || CvarsStore.get(this, "band_detect", false)) startBandDetector(0);
@@ -171,6 +172,13 @@ public class GameActivity extends SDLActivity {
         // Every ReX cvar is also a CLI option (rex::cvar::Init → CLI11): the
         // launcher settings go straight to the runtime, nothing in between.
         if (CvarsStore.get(this, "turbo", false)) args.add("--adrenotools_turbo=true");
+        // SHD: Turnip/KGSL status polls of pending fences block until the GPU drains; on Turnip Duo
+        // v15.3 the unbounded fence walk costs 8-45 waits per frame (hitches). Poll only the awaited one.
+        args.add("--vulkan_bounded_fence_collection=true");
+        // SHD: CPU readback after every memexport draw = one GPU wait per draw (hitches on Turnip
+        // KGSL, where each wait wakes on a frame boundary). Off by default; the GPU still reads
+        // what shaders wrote, only the CPU copy is skipped. Enable only if a game read goes stale.
+        if (CvarsStore.get(this, "memexport_coherent", false)) args.add("--readback_memexport=true");
         args.add("--present_effect=" + CvarsStore.getStr(this, "present_effect", "bilinear"));
         args.add("--async_shader_compilation=" + CvarsStore.get(this, "async_shaders", true));
         // Dynamic resolution (Bonfire DRS): the game renders below 1x at a percent chosen per
@@ -206,6 +214,41 @@ public class GameActivity extends SDLActivity {
 
     /** Counters from rexruntime: {guest VdSwap, host presents}. */
     public static native long[] nativeFrameCounters();
+
+    /** SHD: driver/Mesa warnings (and Turnip Duo diagnostics) go to stderr only when stderr is
+     *  a regular O_APPEND file. Point fd 2 at files/logs/stderr.log before the game loads. */
+    private void redirectStderrToFile() {
+        try {
+            File logs = new File(getExternalFilesDir(null), "logs");
+            //noinspection ResultOfMethodCallIgnored
+            logs.mkdirs();
+            File f = new File(logs, "stderr.log");
+            // The previous run's stderr.log is closed by now: keep a copy the user can share
+            // while the game is running (the live file is held open by fd 2 and cannot be read).
+            try {
+                File prev = new File(logs, "stderr_copy.log");
+                long size = f.length();
+                try (java.io.FileInputStream in = new java.io.FileInputStream(f);
+                     java.io.FileOutputStream out = new java.io.FileOutputStream(prev)) {
+                    long skip = Math.max(0, size - 4L * 1024 * 1024);  // last 4 MB is enough
+                    in.getChannel().position(skip);
+                    byte[] buf = new byte[64 * 1024];
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                }
+            } catch (Exception ignored) { }
+            // append mode: open with O_WRONLY|O_APPEND|O_CREAT
+            android.system.StructStat st = null;
+            try { st = android.system.Os.stat(f.getAbsolutePath()); } catch (Exception ignored) { }
+            java.io.FileDescriptor fd = android.system.Os.open(f.getAbsolutePath(),
+                    android.system.OsConstants.O_WRONLY | android.system.OsConstants.O_APPEND
+                            | android.system.OsConstants.O_CREAT, 0600);
+            android.system.Os.dup2(fd, 2);
+            android.system.Os.close(fd);
+        } catch (Throwable e) {
+            Log.d(TAG, "stderr redirect failed: " + e);
+        }
+    }
 
     private void setupFpsOverlay() {
         try {

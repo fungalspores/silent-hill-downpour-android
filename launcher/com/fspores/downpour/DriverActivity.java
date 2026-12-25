@@ -110,19 +110,8 @@ public class DriverActivity extends LocaleHelper.LocalizedActivity {
         root.addView(importBtn);
 
         // --- installed ---
-        TextView instTitle = mkLabel(R.string.installed);
-        root.addView(instTitle);
-        installedBox = new LinearLayout(this);
-        installedBox.setOrientation(LinearLayout.VERTICAL);
-        root.addView(installedBox);
-
-        // --- download ---
-        TextView dlTitle = mkLabel(R.string.download);
-        layout(dlTitle, 11);
-        root.addView(dlTitle);
-        downloadBox = new LinearLayout(this);
-        downloadBox.setOrientation(LinearLayout.VERTICAL);
-        root.addView(downloadBox);
+        installedBox = addSection(root, R.string.installed, false);
+        downloadBox = addSection(root, R.string.download, false);
 
         Ui.showColumn(this, root);
     }
@@ -220,13 +209,16 @@ public class DriverActivity extends LocaleHelper.LocalizedActivity {
                 final List<DriverRepository.Release> fRels = rels;
                 runOnUiThread(() -> {
                     downloadBox.removeView(loading);
-                    downloadBox.addView(mkSourceLabel(src.label));
+                    int n = 0;
+                    for (DriverRepository.Release rel : fRels) n += rel.assets.size();
+                    LinearLayout srcBox = addSection(downloadBox,
+                            getString(R.string.source_section, src.label, n), false);
                     for (DriverRepository.Release rel : fRels) {
                         for (DriverRepository.Asset a : rel.assets) {
                             Button b = mkBtnText(rel.tag + " · " + a.name
                                     + (a.size > 1048576 ? " (" + a.size / 1048576 + " MB)" : ""));
                             b.setOnClickListener(v -> installAsset(src, a));
-                            downloadBox.addView(b);
+                            srcBox.addView(b);
                         }
                     }
                 });
@@ -381,6 +373,29 @@ public class DriverActivity extends LocaleHelper.LocalizedActivity {
         TextView t = Ui.heading(this, getString(resId));
         layout(t, 10);
         return t;
+    }
+
+    /** Collapsible block: header "▸ title" toggles the body. Returns the body container. */
+    private LinearLayout addSection(LinearLayout parent, int titleRes, boolean expanded) {
+        return addSection(parent, getString(titleRes), expanded);
+    }
+
+    private LinearLayout addSection(LinearLayout parent, String title, boolean expanded) {
+        final LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setVisibility(expanded ? View.VISIBLE : View.GONE);
+        final TextView head = Ui.text(this, (expanded ? "▾ " : "▸ ") + title, 13, 0xFFBBBBBB);
+        head.setTypeface(Typeface.DEFAULT_BOLD);
+        head.setPadding(Ui.dp(this, 4), Ui.dp(this, 7), Ui.dp(this, 4), Ui.dp(this, 7));
+        head.setOnClickListener(v -> {
+            boolean open = body.getVisibility() == View.VISIBLE;
+            body.setVisibility(open ? View.GONE : View.VISIBLE);
+            head.setText((open ? "▸ " : "▾ ") + title);
+        });
+        layout(head, 3);
+        parent.addView(head);
+        parent.addView(body);
+        return body;
     }
 
     private TextView mkSourceLabel(String s) {

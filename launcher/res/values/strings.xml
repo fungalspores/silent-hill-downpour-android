@@ -26,6 +26,15 @@
     <string name="import_progress">Extracting %1$d/%2$d · %3$s</string>
     <string name="import_done">Done: %1$s</string>
     <string name="import_error">Import error</string>
+    <string name="import_err_god">This is a Games on Demand / Xbox LIVE container (CON, LIVE or PIRS), not a disc image. Convert it back to an ISO with god2iso, or unpack it with wxPirs / Le Fluffie and copy the extracted folder (default.xex + the SHGame folder) into the game directory.</string>
+    <string name="import_err_udf">This is a UDF / ISO9660 data disc, not an Xbox 360 XDVDFS image. Extract it with extract-xiso or any Xbox 360 ISO tool and copy the contents (default.xex + the SHGame folder) into the game directory.</string>
+    <string name="import_err_archive">This is an archive (zip / rar / 7z) or a split part (.iso.001), not a disc image. Unpack or join it first, then import the resulting ISO.</string>
+    <string name="import_err_empty">This file does not look like a disc image: it is too short or its beginning is all zeros (an incomplete or bad dump). Re-dump the disc, or extract it on a PC and copy the contents (default.xex + the SHGame folder) into the game directory.</string>
+    <string name="import_err_unknown">The XDVDFS marker (MICROSOFT*XBOX*MEDIA) was not found in this file, so it is not a raw Xbox 360 disc image. Extract it on a PC (extract-xiso or any Xbox 360 ISO tool) and copy the contents (default.xex + the SHGame folder) into the game directory.</string>
+    <string name="import_err_hint">A proper image is 4.5–8.5 GB and shows MICROSOFT*XBOX*MEDIA at offset 0x10000 in a hex editor.</string>
+    <string name="import_err_single_file">You picked a single file from an already extracted game. Copy the whole game folder instead: default.xex and the SHGame folder must sit directly in the game directory (shown under "Game location"), not one level deeper.</string>
+    <string name="import_err_too_small">This file is far too small for a disc image (4.5–8.5 GB). It is probably an archive part, a save, or a wrong file.</string>
+    <string name="import_err_nospace">Not enough storage: the image needs about %2$d MB, but only %1$d GB are free where the game is installed. Free up space or choose another game location.</string>
 
     <string name="lang_title">Language</string>
     <string name="lang_system">System</string>
@@ -113,4 +122,7 @@
         <item quantity="one">Hidden section: %1$d more tap on the version</item>
         <item quantity="other">Hidden section: %1$d more taps on the version</item>
     </plurals>
+    <string name="memexport_coherent">Memexport readback for CPU (compatibility)</string>
+    <string name="memexport_coherent_sub">After each shader write to memory, copy the result back so the CPU sees it. Costs a GPU wait per draw (stutter on Turnip). Off by default; enable only if a game reads shader results in memory.</string>
+    <string name="source_section">%1$s — %2$d files</string>
 </resources>

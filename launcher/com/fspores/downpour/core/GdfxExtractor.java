@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.RandomAccessFile;
 import com.fspores.downpour.*;
 import com.fspores.downpour.core.*;
+import com.fspores.downpour.core.NotAnIsoException.Reason;
 
 /**
  * XDVDFS (GDFX) extractor for Xbox 360 ISO images.
@@ -21,6 +22,9 @@ public final class GdfxExtractor {
     }
 
     private static final int SECTOR = 2048;
+    private static final String MARKER = "MICROSOFT*XBOX*MEDIA";
+    /** A proper image carries the marker at sector 32; shifted/rebuilt ones get scanned up to this many bytes. */
+    private static final long SCAN_LIMIT = 512L << 20;
     private final java.util.HashSet<Long> visited = new java.util.HashSet<>();
 
     /** 0 and 0xFFFF both mean "no child" in XDVDFS trees of this image. */
@@ -30,28 +34,116 @@ public final class GdfxExtractor {
     private final RandomAccessFile iso;
     private final long isoLength;
     private final long rootTree;
+    /**
+     * Offset of sector 0 of the XDVDFS image inside the file. 0 for a plain .iso; an image embedded in
+     * another container (rebuilt / padded dumps) starts later, and every sector number in the image
+     * is relative to that point.
+     */
+    private final long volumeOffset;
 
-    public static void validate(RandomAccessFile iso) throws IOException {
-        byte[] magic = new byte[20];
+    /**
+     * Locates the XDVDFS volume descriptor (sector 32) and returns the offset of sector 0 of the image.
+     * A proper dump has the marker at 0x10000; otherwise the beginning of the file is scanned by
+     * sector. Throws {@link NotAnIsoException} with the detected format when the file is not a disc image.
+     */
+    public static long validate(RandomAccessFile iso) throws IOException {
+        return findVolume(iso);
+    }
+
+    /** @return offset of sector 0 of the image (the marker is at {@code result + 32 * SECTOR}). */
+    private static long findVolume(RandomAccessFile iso) throws IOException {
+        long len = iso.length();
+        byte[] magic = new byte[MARKER.length()];
         iso.seek(32L * SECTOR);
-        iso.readFully(magic);
-        String m = new String(magic, "ASCII");
-        if (!m.equals("MICROSOFT*XBOX*MEDIA")) {
-            throw new IOException("Это не X360 ISO (GDFX): " + m.trim());
+        if (iso.read(magic) == magic.length && MARKER.equals(new String(magic, "ASCII"))) {
+            return 0;
         }
+        // Shifted / rebuilt volume: scan the beginning of the file by sector for the marker.
+        byte[] buf = new byte[SECTOR];
+        long limit = Math.min(len, SCAN_LIMIT);
+        for (long off = 0; off + SECTOR <= limit; off += SECTOR) {
+            iso.seek(off);
+            if (iso.read(buf) != SECTOR) break;
+            int i = 0;
+            while (i + MARKER.length() <= SECTOR) {
+                int j = 0;
+                while (j < MARKER.length() && buf[i + j] == (byte) MARKER.charAt(j)) j++;
+                if (j == MARKER.length()) return off + i - 32L * SECTOR;   // sector 32 is here
+                i++;
+            }
+        }
+        // Not a (readable) XDVDFS image — tell the user what it is instead.
+        Reason r = detectFormat(iso, len);
+        Log.i("Gdfx", "rejected: size=" + len + " reason=" + r
+                + " head=" + hex(iso, 0, 32) + " @0x10000=" + hex(iso, 32L * SECTOR, 32)
+                + " @16=" + hex(iso, 16L * SECTOR, 8) + " @256=" + hex(iso, 256L * SECTOR, 8));
+        throw new NotAnIsoException(r == null ? Reason.UNKNOWN : r,
+                "XDVDFS marker not found in the first " + (SCAN_LIMIT >> 20) + " MB (" + len + " bytes)");
+    }
+
+    /** Hex dump of {@code n} bytes at {@code off} (never throws; "?" when out of range). */
+    private static String hex(RandomAccessFile f, long off, int n) {
+        try {
+            if (off + n > f.length()) return "?";
+            byte[] b = new byte[n];
+            f.seek(off);
+            if (f.read(b) != n) return "?";
+            StringBuilder sb = new StringBuilder(n * 2);
+            for (byte x : b) sb.append(String.format("%02x", x & 0xFF));
+            return sb.toString();
+        } catch (IOException e) {
+            return "?";
+        }
+    }
+
+    /** Best-effort identification of what the user actually picked, for a helpful message. */
+    private static Reason detectFormat(RandomAccessFile iso, long len) throws IOException {
+        if (len < 1L << 20) return Reason.EMPTY_OR_TRUNCATED;
+        byte[] head = new byte[0x40];
+        iso.seek(0);
+        int n = iso.read(head);
+        if (n < 8) return Reason.EMPTY_OR_TRUNCATED;
+        String m4 = new String(head, 0, 4, "ASCII");
+        if (m4.startsWith("CON") || m4.startsWith("LIVE") || m4.startsWith("PIRS")) return Reason.GOD_CONTAINER;
+        if (m4.startsWith("Rar!") || (head[0] == 'P' && head[1] == 'K')
+                || (head[0] == '7' && head[1] == 'z') || m4.startsWith("NSIS")) return Reason.ARCHIVE;
+        // A plain dump starts with the XSF security sector; a GOD-style raw rip (000D0000 etc.) has no
+        // marker at 0x10000 but carries its title id + a block table in the first sectors — we don't
+        // support it directly, so classify by "data present at the start, no XDVDFS marker".
+        boolean zeros = true;
+        for (int i = 0; i < n; i++) if (head[i] != 0) { zeros = false; break; }
+        if (zeros) {
+            // Real UDF: anchor volume descriptor pointer at sector 256 (NSR02/NSR03 at 16 or 274).
+            // UDF: a "NSR02"/"NSR03" volume recognition sequence sits at byte 1 of the descriptor
+            // (sector 16, and the anchor at 256). Xbox dumps carry a CD001 stub at 16 but never NSR.
+            byte[] d = new byte[8];
+            for (long off : new long[]{16L * SECTOR, 256L * SECTOR, 274L * SECTOR}) {
+                if (off + d.length > len) continue;
+                iso.seek(off);
+                if (iso.read(d) == d.length) {
+                    String s = new String(d, "ASCII");
+                    if (s.contains("NSR02") || s.contains("NSR03")) return Reason.UDF_DISC;
+                }
+            }
+            // All zeros at the start, no UDF, no XDVDFS marker -> a bad/incomplete dump.
+            return Reason.EMPTY_OR_TRUNCATED;
+        }
+        return null;
     }
 
     public GdfxExtractor(RandomAccessFile iso) throws IOException {
         this.iso = iso;
         this.isoLength = iso.length();
-        validate(iso);
+        this.volumeOffset = validate(iso);
         byte[] vd = new byte[SECTOR];
-        iso.seek(32L * SECTOR);
+        iso.seek(volumeOffset + 32L * SECTOR);
         iso.readFully(vd);
         long rootSector = u32(vd, 0x14);
         long rootSize = u32(vd, 0x18);
-        this.rootTree = rootSector * SECTOR;
-        if (rootSector <= 32 || rootSize <= 0 || rootSize > 1 << 22 || rootTree >= isoLength) {
+        this.rootTree = rootSector * SECTOR;          // sector numbers are relative to sector 0 of the image
+        Log.i("Gdfx", "volume ok: image offset=" + volumeOffset + " root sector=" + rootSector
+                + " root size=" + rootSize + " iso length=" + isoLength);
+        if (rootSector <= 32 || rootSize <= 0 || rootSize > 1 << 22 || volumeOffset + rootTree + rootSize >= isoLength) {
             throw new IOException("Повреждённый корневой каталог ISO");
         }
     }
@@ -83,7 +175,7 @@ public final class GdfxExtractor {
     }
 
     private void check(long off) throws IOException {
-        if (off < 0 || off >= isoLength) {
+        if (off < 0 || volumeOffset + off + 14 > isoLength) {
             throw new IOException("повреждённое дерево каталогов (offset " + off + ")");
         }
     }
@@ -91,7 +183,7 @@ public final class GdfxExtractor {
     private Entry readEntry(long off) throws IOException {
         check(off);
         byte[] hdr = new byte[14];
-        iso.seek(off);
+        iso.seek(volumeOffset + off);
         try {
             iso.readFully(hdr);
         } catch (EOFException e) {
@@ -113,7 +205,7 @@ public final class GdfxExtractor {
         return e;
     }
 
-    private long countTree(long off, long base, int depth) throws IOException {
+    private long countTree(long off, long treeBase, int depth) throws IOException {
         if (depth > MAX_DEPTH || !visited.add(off)) return 0;
         Entry e = readEntry(off);
         if (e == null || e.name == null || e.name.isEmpty()) return 0;
@@ -123,12 +215,12 @@ public final class GdfxExtractor {
         } else {
             sum += 1;
         }
-        if (hasPtr(e.left)) sum += countTree(base + (long) e.left * 4, base, depth + 1);
-        if (hasPtr(e.right)) sum += countTree(base + (long) e.right * 4, base, depth + 1);
+        if (hasPtr(e.left)) sum += countTree(treeBase + (long) e.left * 4, treeBase, depth + 1);
+        if (hasPtr(e.right)) sum += countTree(treeBase + (long) e.right * 4, treeBase, depth + 1);
         return sum;
     }
 
-    private void walkExtract(long off, long base, String prefix, File outDir, Progress cb,
+    private void walkExtract(long off, long treeBase, String prefix, File outDir, Progress cb,
                              long total, long[] done, int depth) throws IOException {
         if (depth > MAX_DEPTH || !visited.add(off)) return;
         Entry e = readEntry(off);
@@ -146,8 +238,8 @@ public final class GdfxExtractor {
             done[0]++;
             if (cb != null) cb.onFile(prefix + safe, done[0], total);
         }
-        if (hasPtr(e.left)) walkExtract(base + (long) e.left * 4, base, prefix, outDir, cb, total, done, depth);
-        if (hasPtr(e.right)) walkExtract(base + (long) e.right * 4, base, prefix, outDir, cb, total, done, depth);
+        if (hasPtr(e.left)) walkExtract(treeBase + (long) e.left * 4, treeBase, prefix, outDir, cb, total, done, depth);
+        if (hasPtr(e.right)) walkExtract(treeBase + (long) e.right * 4, treeBase, prefix, outDir, cb, total, done, depth);
     }
 
     private void copyFile(long sector, long size, File dst) throws IOException {
@@ -155,7 +247,7 @@ public final class GdfxExtractor {
         if (parent != null && !parent.isDirectory() && !parent.mkdirs()) {
             throw new IOException("не удалось создать " + parent);
         }
-        long start = sector * SECTOR;
+        long start = volumeOffset + sector * SECTOR;
         if (start + size > isoLength) {
             throw new IOException("файл " + dst.getName() + " выходит за пределы ISO");
         }

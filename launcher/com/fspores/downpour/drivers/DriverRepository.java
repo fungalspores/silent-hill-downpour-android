@@ -56,6 +56,7 @@ public final class DriverRepository {
         new Source("WinNative-Emu", "Drivers", "Мульти — WinNative-Emu"),
         new Source("JimVulkan", "radv-xclipse", "RADV Xclipse — JimVulkan"),
         new Source("JimVulkan", "mali-panvk", "PanVK Mali — JimVulkan"),
+        new Source("chendo24", "turnip-adreno722-duo", "Turnip Duo (Adreno 722 / Retroid Duo) — chendo24"),
     };
 
     /** Vulkan 1.1 as reported by PackageManager (android.hardware.vulkan.version). */

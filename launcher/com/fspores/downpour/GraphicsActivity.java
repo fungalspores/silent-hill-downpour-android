@@ -41,6 +41,9 @@ public class GraphicsActivity extends LocaleHelper.LocalizedActivity {
         chk(root, R.string.fps_overlay, R.string.fps_overlay_sub,
                 CvarsStore.get(this, "fps_overlay", false),
                 v -> CvarsStore.set(this, "fps_overlay", v));
+        chk(root, R.string.memexport_coherent, R.string.memexport_coherent_sub,
+                CvarsStore.get(this, "memexport_coherent", false),
+                v -> CvarsStore.set(this, "memexport_coherent", v));
 
         // --- target frame rate: dynamic resolution keeps it automatically ---
         TextView fpsLabel = new TextView(this);

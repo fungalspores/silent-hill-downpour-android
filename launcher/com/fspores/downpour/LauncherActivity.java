@@ -347,9 +347,30 @@ public class LauncherActivity extends LocaleHelper.LocalizedActivity {
     // ---- small helpers ----
 
     private void showError(Exception e) {
+        String msg = e.getMessage() == null ? e.toString() : e.getMessage();
+        if (e instanceof com.fspores.downpour.core.NoSpaceException) {
+            com.fspores.downpour.core.NoSpaceException n = (com.fspores.downpour.core.NoSpaceException) e;
+            msg = getString(R.string.import_err_nospace, n.free / (1L << 30), (n.needed >> 20) + 256);
+        } else if (e instanceof com.fspores.downpour.core.NotAnIsoException) {
+            com.fspores.downpour.core.NotAnIsoException.Reason r =
+                    ((com.fspores.downpour.core.NotAnIsoException) e).reason;
+            int id;
+            switch (r) {
+                case GOD_CONTAINER: id = R.string.import_err_god; break;
+                case UDF_DISC: id = R.string.import_err_udf; break;
+                case ARCHIVE: id = R.string.import_err_archive; break;
+                case EMPTY_OR_TRUNCATED: id = R.string.import_err_empty; break;
+                case SINGLE_FILE: id = R.string.import_err_single_file; break;
+                case TOO_SMALL: id = R.string.import_err_too_small; break;
+                default: id = R.string.import_err_unknown; break;
+            }
+            msg = r == com.fspores.downpour.core.NotAnIsoException.Reason.SINGLE_FILE
+                    ? getString(id) : getString(id) + "\n\n" + getString(R.string.import_err_hint);
+        }
+        final String text = msg;
         new AlertDialog.Builder(this)
                 .setTitle(R.string.import_error)
-                .setMessage(e.getMessage() == null ? e.toString() : e.getMessage())
+                .setMessage(text)
                 .setPositiveButton(R.string.ok, null)
                 .show();
     }
