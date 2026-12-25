@@ -55,6 +55,9 @@ ARM64, Vulkan 1.1+. Gamepad or keyboard required (no touch controls yet). Credit
    падать при первом шейдере.
 4. **«▶ ИГРАТЬ»**. Управление: геймпад (Bluetooth/USB) или клавиатура — тач-управления пока нет.
 
+Если что-то не работает — **«📤 Отправить логи»** на главном экране упакует `launcher.log`, `shd_last.log`,
+`stderr_copy.log`, `mesa.log` и `shd.toml` в zip в «Загрузках» и откроет «Поделиться» — приложите его к issue.
+
 Требования: Android 11+ (API 30), ARM64, Vulkan 1.1+, ~5 ГБ свободного места.
 
 ## Известные ограничения

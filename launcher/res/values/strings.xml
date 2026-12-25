@@ -43,6 +43,8 @@
     <string name="ok">OK</string>
 
     <string name="game_location">📂  Game location</string>
+    <string name="send_logs">📤  Send logs (for a bug report)</string>
+    <string name="send_logs_failed">Could not export the logs: %1$s. They are in Android/data/com.fspores.downpour/files/logs/</string>
     <string name="loc_internal">Internal storage</string>
     <string name="loc_sdcard">SD card</string>
     <string name="free_gb">%1$d GB free</string>

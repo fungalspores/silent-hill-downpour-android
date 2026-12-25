@@ -133,6 +133,7 @@ public class LauncherActivity extends LocaleHelper.LocalizedActivity {
         Ui.add(root, button(R.string.language, v -> pickLanguage()), 6);
         Ui.add(root, button(R.string.achievements, v -> startActivity(new Intent(this, AchievementsActivity.class))), 6);
         Ui.add(root, button(R.string.game_location, v -> pickGameLocation()), 6);
+        Ui.add(root, button(R.string.send_logs, v -> sendLogs()), 6);
 
         String model = DriverRepository.gpuModel();
         String hint = DriverRepository.gpuHintRes(this);
@@ -320,6 +321,25 @@ public class LauncherActivity extends LocaleHelper.LocalizedActivity {
         } else if (requestCode == PICK_FOLDER && resultCode == RESULT_OK) {
             importFolder(data.getData());
         }
+    }
+
+    /** Zip the logs into Downloads and open the share sheet (Telegram / GitHub issue attachments). */
+    private void sendLogs() {
+        new Thread(() -> {
+            try {
+                final android.net.Uri uri = GameData.exportLogs(this);
+                runOnUiThread(() -> {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("application/zip");
+                    send.putExtra(Intent.EXTRA_STREAM, uri);
+                    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(send, getString(R.string.send_logs)));
+                });
+            } catch (Exception e) {
+                Log.e("Logs", "export failed", e);
+                runOnUiThread(() -> Toast.makeText(this, getString(R.string.send_logs_failed, e.toString()), Toast.LENGTH_LONG).show());
+            }
+        }, "logs-export").start();
     }
 
     private void pickFolder() {

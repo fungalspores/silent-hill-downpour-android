@@ -43,6 +43,8 @@
     <string name="ok">OK</string>
 
     <string name="game_location">📂  Место игры</string>
+    <string name="send_logs">📤  Отправить логи (для баг-репорта)</string>
+    <string name="send_logs_failed">Не удалось упаковать логи: %1$s. Они лежат в Android/data/com.fspores.downpour/files/logs/</string>
     <string name="loc_internal">Внутренняя память</string>
     <string name="loc_sdcard">Карта памяти</string>
     <string name="free_gb">%1$d ГБ свободно</string>

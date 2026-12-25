@@ -86,6 +86,54 @@ public final class GameData {
     }
 
     /**
+     * Zips the launcher's logs (launcher.log, shd_last.log, stderr*.log, mesa.log, shd.toml) into
+     * the public Downloads folder via MediaStore — no permission needed — and returns its
+     * content Uri for a share intent. Used by "Send logs" so a report is one tap away.
+     */
+    public static Uri exportLogs(Context c) throws IOException {
+        File logs = new File(c.getExternalFilesDir(null), "logs");
+        java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+        java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(bos);
+        String[] names = {"launcher.log", "shd_last.log", "stderr.log", "stderr_copy.log", "mesa.log",
+                "shd_cbtrace.log", "shd_light.log"};
+        int n = 0;
+        if (logs.isDirectory()) {
+            File[] files = logs.listFiles();
+            if (files != null) {
+                java.util.Arrays.sort(files);
+                for (File f : files) {
+                    if (!f.isFile()) continue;
+                    // the live stderr.log is held open by the game; the copy is what we want anyway
+                    if (f.getName().equals("stderr.log") && new File(logs, "stderr_copy.log").isFile()) continue;
+                    zip.putNextEntry(new java.util.zip.ZipEntry(f.getName()));
+                    try (InputStream in = new java.io.FileInputStream(f)) { Io.pipe(in, zip); }
+                    zip.closeEntry();
+                    n++;
+                }
+            }
+        }
+        File toml = new File(c.getExternalFilesDir(null), "shd.toml");
+        if (toml.isFile()) {
+            zip.putNextEntry(new java.util.zip.ZipEntry("shd.toml"));
+            try (InputStream in = new java.io.FileInputStream(toml)) { Io.pipe(in, zip); }
+            zip.closeEntry();
+            n++;
+        }
+        zip.close();
+        String name = "downpour-logs-" + new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US)
+                .format(new java.util.Date()) + ".zip";
+        android.content.ContentValues cv = new android.content.ContentValues();
+        cv.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name);
+        cv.put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/zip");
+        cv.put(android.provider.MediaStore.Downloads.RELATIVE_PATH, "Download/");
+        android.net.Uri uri = c.getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+        if (uri == null) throw new IOException("MediaStore refused the zip");
+        try (java.io.OutputStream out = c.getContentResolver().openOutputStream(uri)) { out.write(bos.toByteArray()); }
+        Log.i("Logs", "exported " + n + " files, " + bos.size() + " bytes -> " + uri);
+        return uri;
+    }
+
+    /**
      * Copies an already extracted game (a folder holding default.xex and SHGame, possibly one level
      * deeper) from a SAF document tree into the game folder. Runs on a worker thread.
      * @throws NotAnIsoException with reason SINGLE_FILE/EMPTY_OR_TRUNCATED when no default.xex is found.
