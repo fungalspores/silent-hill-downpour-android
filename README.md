@@ -1,7 +1,9 @@
 # Silent Hill: Downpour — Android (ReXGlue)
 
-[![Available on Recompa](https://recompa.app/badge-en.svg)](https://recompa.app/)
-[![Add to Obtainium / ObtainX](https://img.shields.io/badge/-Add%20to%20Obtainium%20%2F%20ObtainX-5794D0?logo=github&logoColor=white)](https://fungalspores.github.io/silent-hill-downpour-android/obtainium.html)
+<a href="https://github.com/fungalspores/silent-hill-downpour-android/releases/latest"><img src="https://raw.githubusercontent.com/NeoApplications/Neo-Backup/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="70"></a>
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.fspores.downpour%22%2C%22url%22%3A%22https%3A//github.com/fungalspores/silent-hill-downpour-android%22%2C%22author%22%3A%22fungalspores%22%2C%22name%22%3A%22Silent%20Hill%3A%20Downpour%22%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/b1c8ac6f2ab08497189721a788a5763e28ff64cd/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="70"></a>
+<a href="https://recompa.app/"><img src="https://recompa.app/badge-en.svg" alt="Available on Recompa" height="70"></a>
+
 [![GitHub release](https://img.shields.io/github/v/release/fungalspores/silent-hill-downpour-android)](https://github.com/fungalspores/silent-hill-downpour-android/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
