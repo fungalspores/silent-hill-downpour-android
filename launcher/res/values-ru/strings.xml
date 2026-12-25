@@ -9,6 +9,7 @@
     <string name="status_missing">Файлы игры не найдены — импортируйте ISO</string>
     <string name="play">▶  ИГРАТЬ</string>
     <string name="import_iso">⬇  Импорт ISO (Xbox 360)</string>
+    <string name="import_folder">⬇  Импорт папки с игрой (уже распакованной)</string>
     <string name="drivers">🛠  Драйверы Vulkan</string>
     <string name="graphics">🎚  Графика</string>
     <string name="language">🌐  Язык</string>
@@ -35,6 +36,7 @@
     <string name="import_err_single_file">Вы выбрали отдельный файл из уже распакованной игры. Скопируйте папку игры целиком: default.xex и папка SHGame должны лежать прямо в папке игры (она указана в разделе «Место игры»), а не на уровень глубже.</string>
     <string name="import_err_too_small">Файл слишком мал для образа диска (4,5–8,5 ГБ). Скорее всего, это часть архива, сохранение или не тот файл.</string>
     <string name="import_err_nospace">Недостаточно места: образу нужно около %2$d МБ, а свободно только %1$d ГБ там, где установлена игра. Освободите место или выберите другое место игры.</string>
+    <string name="import_err_no_game_in_folder">В этой папке (и в её подпапках на уровень ниже) нет default.xex. Выберите папку, в которой рядом лежат default.xex и папка SHGame — например, ту, что получилась после распаковки игры через extract-xiso или Xbox 360 ISO Tools.</string>
 
     <string name="lang_title">Язык</string>
     <string name="lang_system">Системный</string>

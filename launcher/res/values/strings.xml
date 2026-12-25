@@ -9,6 +9,7 @@
     <string name="status_missing">Game files not found — import the ISO</string>
     <string name="play">▶  PLAY</string>
     <string name="import_iso">⬇  Import ISO (Xbox 360)</string>
+    <string name="import_folder">⬇  Import game folder (already extracted)</string>
     <string name="drivers">🛠  Vulkan drivers</string>
     <string name="graphics">🎚  Graphics</string>
     <string name="language">🌐  Language</string>
@@ -35,6 +36,7 @@
     <string name="import_err_single_file">You picked a single file from an already extracted game. Copy the whole game folder instead: default.xex and the SHGame folder must sit directly in the game directory (shown under "Game location"), not one level deeper.</string>
     <string name="import_err_too_small">This file is far too small for a disc image (4.5–8.5 GB). It is probably an archive part, a save, or a wrong file.</string>
     <string name="import_err_nospace">Not enough storage: the image needs about %2$d MB, but only %1$d GB are free where the game is installed. Free up space or choose another game location.</string>
+    <string name="import_err_no_game_in_folder">There is no default.xex in this folder (nor in any of its subfolders one level down). Pick the folder where default.xex and the SHGame folder sit together — for example the one you get after extracting the game with extract-xiso or Xbox 360 ISO Tools.</string>
 
     <string name="lang_title">Language</string>
     <string name="lang_system">System</string>

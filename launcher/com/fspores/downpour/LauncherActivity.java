@@ -26,6 +26,7 @@ import com.fspores.downpour.ui.Ui;
 public class LauncherActivity extends LocaleHelper.LocalizedActivity {
 
     private static final int PICK_ISO = 3001;
+    private static final int PICK_FOLDER = 3002;
     private static final int GREEN = 0xFF4CAF50;
     private static final int LINK = 0xFF6AA8F0;
     private static final int DONATE = 0xFFBB86FC;
@@ -126,6 +127,7 @@ public class LauncherActivity extends LocaleHelper.LocalizedActivity {
 
         // the other screens
         Ui.add(root, button(R.string.import_iso, v -> pickIso()), 11);
+        Ui.add(root, button(R.string.import_folder, v -> pickFolder()), 11);
         Ui.add(root, button(R.string.drivers, v -> startActivity(new Intent(this, DriverActivity.class))), 6);
         Ui.add(root, button(R.string.graphics, v -> startActivity(new Intent(this, GraphicsActivity.class))), 6);
         Ui.add(root, button(R.string.language, v -> pickLanguage()), 6);
@@ -312,9 +314,45 @@ public class LauncherActivity extends LocaleHelper.LocalizedActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == PICK_ISO && resultCode == RESULT_OK && data != null && data.getData() != null) {
+        if (data == null || data.getData() == null) return;
+        if (requestCode == PICK_ISO && resultCode == RESULT_OK) {
             importIso(data.getData());
+        } else if (requestCode == PICK_FOLDER && resultCode == RESULT_OK) {
+            importFolder(data.getData());
         }
+    }
+
+    private void pickFolder() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivityForResult(i, PICK_FOLDER);
+    }
+
+    private void importFolder(Uri tree) {
+        Log.i("Import", "folder URI: " + tree);
+        AlertDialog dlg = new AlertDialog.Builder(this)
+                .setTitle(R.string.import_title)
+                .setView(Ui.progressBox(this, progressText = Ui.text(this, getString(R.string.import_checking), 14, Ui.TEXT)))
+                .setCancelable(false)
+                .show();
+        final TextView tv = progressText;
+        new Thread(() -> {
+            try {
+                GameData.importFolder(this, tree, s -> postProgress(tv, s));
+                runOnUiThread(() -> {
+                    dlg.dismiss();
+                    GameData.prepareStubs(this);
+                    Toast.makeText(this, getString(R.string.import_done, GameData.gameDir(this).getAbsolutePath()), Toast.LENGTH_LONG).show();
+                    refreshStatus();
+                });
+            } catch (Exception e) {
+                Log.e("Import", "folder import failed", e);
+                runOnUiThread(() -> {
+                    dlg.dismiss();
+                    showError(e);
+                });
+            }
+        }, "folder-import").start();
     }
 
     private void importIso(Uri uri) {
@@ -362,9 +400,11 @@ public class LauncherActivity extends LocaleHelper.LocalizedActivity {
                 case EMPTY_OR_TRUNCATED: id = R.string.import_err_empty; break;
                 case SINGLE_FILE: id = R.string.import_err_single_file; break;
                 case TOO_SMALL: id = R.string.import_err_too_small; break;
+                case NO_GAME_IN_FOLDER: id = R.string.import_err_no_game_in_folder; break;
                 default: id = R.string.import_err_unknown; break;
             }
             msg = r == com.fspores.downpour.core.NotAnIsoException.Reason.SINGLE_FILE
+                    || r == com.fspores.downpour.core.NotAnIsoException.Reason.NO_GAME_IN_FOLDER
                     ? getString(id) : getString(id) + "\n\n" + getString(R.string.import_err_hint);
         }
         final String text = msg;

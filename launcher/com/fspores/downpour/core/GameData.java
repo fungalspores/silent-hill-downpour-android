@@ -86,6 +86,140 @@ public final class GameData {
     }
 
     /**
+     * Copies an already extracted game (a folder holding default.xex and SHGame, possibly one level
+     * deeper) from a SAF document tree into the game folder. Runs on a worker thread.
+     * @throws NotAnIsoException with reason SINGLE_FILE/EMPTY_OR_TRUNCATED when no default.xex is found.
+     */
+    public static void importFolder(Context c, Uri tree, Progress progress) throws IOException {
+        android.content.ContentResolver r = c.getContentResolver();
+        String treeId;
+        try {
+            treeId = android.provider.DocumentsContract.getTreeDocumentId(tree);
+        } catch (IllegalArgumentException e) {
+            throw new IOException("not a folder: " + tree);
+        }
+        File dst = gameDir(c);
+        //noinspection ResultOfMethodCallIgnored
+        dst.mkdirs();
+        long t0 = System.currentTimeMillis();
+        // Find the folder that holds default.xex: the picked one, or one of its children.
+        Uri root = android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, treeId);
+        Uri src = findGameRoot(r, tree, root, treeId);
+        if (src == null) {
+            throw new NotAnIsoException(NotAnIsoException.Reason.NO_GAME_IN_FOLDER, "no default.xex in the picked folder");
+        }
+        String srcId = android.provider.DocumentsContract.getDocumentId(src);
+        Log.i("Import", "folder: source doc=" + srcId + " free=" + dst.getFreeSpace()
+                + " -> " + dst);
+        long[] count = {0};
+        long[] bytes = {0};
+        long total = countTree(r, tree, src);
+        progress.update(c.getString(R.string.import_copying, 0));
+        copyTree(c, r, tree, src, dst, count, bytes, total, progress);
+        Log.i("Import", "folder: copied " + count[0] + " files, " + bytes[0] + " bytes in "
+                + (System.currentTimeMillis() - t0) + " ms");
+        if (!isReady(c)) {
+            throw new IOException("default.xex and SHGame were not found after copying");
+        }
+    }
+
+    /** The picked folder, or its direct child, that contains default.xex. */
+    private static Uri findGameRoot(android.content.ContentResolver r, Uri tree, Uri doc, String docId) {
+        if (hasChild(r, tree, doc, docId, "default.xex")) return doc;
+        for (DocInfo d : listDocs(r, tree, doc)) {
+            if (!d.dir) continue;
+            Uri child = android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, d.id);
+            if (hasChild(r, tree, child, d.id, "default.xex")) return child;
+        }
+        return null;
+    }
+
+    private static boolean hasChild(android.content.ContentResolver r, Uri tree, Uri doc, String docId, String name) {
+        android.database.Cursor q = null;
+        try {
+            android.net.Uri childrenUri = android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(tree, docId);
+            final String[] cols = new String[]{android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME};
+            q = r.query(childrenUri, cols, null, null, null);
+            while (q != null && q.moveToNext()) {
+                if (name.equalsIgnoreCase(q.getString(0))) return true;
+            }
+        } catch (Exception e) {
+            Log.d("Import", "hasChild query failed: " + e);
+        } finally {
+            if (q != null) q.close();
+        }
+        return false;
+    }
+
+    private static final class DocInfo {
+        final String id, name;
+        final boolean dir;
+        final long size;
+        DocInfo(String id, String name, boolean dir, long size) { this.id = id; this.name = name; this.dir = dir; this.size = size; }
+    }
+
+    private static java.util.List<DocInfo> listDocs(android.content.ContentResolver r, Uri tree, Uri doc) {
+        java.util.List<DocInfo> out = new java.util.ArrayList<>();
+        android.database.Cursor q = null;
+        try {
+            android.net.Uri childrenUri = android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(tree,
+                    android.provider.DocumentsContract.getDocumentId(doc));
+            final String[] cols = new String[]{
+                    android.provider.DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                    android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                    android.provider.DocumentsContract.Document.COLUMN_MIME_TYPE,
+                    android.provider.DocumentsContract.Document.COLUMN_SIZE};
+            q = r.query(childrenUri, cols, null, null, null);
+            while (q != null && q.moveToNext()) {
+                String mime = q.getString(2);
+                out.add(new DocInfo(q.getString(0), q.getString(1),
+                        android.provider.DocumentsContract.Document.MIME_TYPE_DIR.equals(mime), q.getLong(3)));
+            }
+        } finally {
+            if (q != null) q.close();
+        }
+        return out;
+    }
+
+    private static long countTree(android.content.ContentResolver r, Uri tree, Uri doc) {
+        long n = 0;
+        for (DocInfo d : listDocs(r, tree, doc)) {
+            if (d.dir) n += countTree(r, tree, android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, d.id));
+            else n++;
+        }
+        return n;
+    }
+
+    private static void copyTree(Context c, android.content.ContentResolver r, Uri tree, Uri doc, File dst,
+                                 long[] count, long[] bytes, long total, Progress progress) throws IOException {
+        //noinspection ResultOfMethodCallIgnored
+        dst.mkdirs();
+        for (DocInfo d : listDocs(r, tree, doc)) {
+            String safe = d.name.replaceAll("[/\\\\:*?\"<>|\\x00-\\x1f]", "_").trim();
+            if (safe.isEmpty()) safe = "_";
+            File out = new File(dst, safe);
+            Uri u = android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, d.id);
+            if (d.dir) {
+                copyTree(c, r, tree, u, out, count, bytes, total, progress);
+                continue;
+            }
+            long free = dst.getFreeSpace();
+            if (d.size > 0 && free > 0 && free < d.size + (64L << 20)) {
+                throw new NoSpaceException(free, d.size);
+            }
+            try (InputStream in = r.openInputStream(u); FileOutputStream fos = new FileOutputStream(out)) {
+                Io.pipe(in, fos);
+            }
+            count[0]++;
+            bytes[0] += Math.max(0, out.length());
+            if (count[0] % 25 == 0 || count[0] == total) {
+                progress.update(c.getString(R.string.import_progress, count[0], total, safe));
+                Log.i("Import", "folder: " + count[0] + "/" + total + " files, " + (bytes[0] >> 20) + " MB");
+            }
+        }
+    }
+
+    /**
      * Copies the picked ISO into app storage (SAF streams are not seekable), validates the
      * GDFX layout and extracts it into the game folder; the copy is removed in the end.
      * Runs on a worker thread; every message is localized and ready to show.

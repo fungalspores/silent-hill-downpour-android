@@ -17,6 +17,8 @@ public final class NotAnIsoException extends java.io.IOException {
         SINGLE_FILE,
         /** Far too small for a disc image (an archive part, a save, a text file...). */
         TOO_SMALL,
+        /** "Import folder": no default.xex in the picked folder (nor one level deeper). */
+        NO_GAME_IN_FOLDER,
         UNKNOWN
     }
 
