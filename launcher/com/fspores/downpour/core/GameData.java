@@ -85,6 +85,33 @@ public final class GameData {
         }
     }
 
+    /** Size reported by the document provider through OpenableColumns.SIZE, or -1 when unknown. */
+    static long documentSize(Context c, Uri uri) {
+        android.database.Cursor q = null;
+        try {
+            q = c.getContentResolver().query(uri, new String[]{android.provider.OpenableColumns.SIZE}, null, null, null);
+            if (q != null && q.moveToFirst() && !q.isNull(0)) return q.getLong(0);
+        } catch (Exception e) {
+            Log.d("Import", "size query failed: " + e);
+        } finally {
+            if (q != null) q.close();
+        }
+        return -1;
+    }
+
+    /** Display name from the provider, falling back to the last path segment. */
+    static String displayName(Context c, Uri uri) {
+        android.database.Cursor q = null;
+        try {
+            q = c.getContentResolver().query(uri, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null);
+            if (q != null && q.moveToFirst() && !q.isNull(0)) return q.getString(0);
+        } catch (Exception ignored) {
+        } finally {
+            if (q != null) q.close();
+        }
+        return uri.getLastPathSegment() == null ? "" : uri.getLastPathSegment();
+    }
+
     /**
      * Zips the launcher's logs (launcher.log, shd_last.log, stderr*.log, mesa.log, shd.toml) into
      * the public Downloads folder via MediaStore — no permission needed — and returns its
@@ -278,16 +305,26 @@ public final class GameData {
         games.mkdirs();
         File isoCopy = new File(games, "import.iso");
         // Fail fast before copying gigabytes: a disc image is never small, and the copy needs room.
-        long srcSize = -1;
-        try (InputStream probe = c.getContentResolver().openInputStream(uri)) {
-            if (probe != null) srcSize = probe.available();
-        } catch (IOException ignored) { }
-        String srcName = uri.getLastPathSegment() == null ? "" : uri.getLastPathSegment().toLowerCase(java.util.Locale.ROOT);
+        long srcSize = documentSize(c, uri);
+        if (srcSize < 0) {
+            // Some providers do not report SIZE; available() is a fallback (may be a tiny buffer size)
+            try (InputStream probe = c.getContentResolver().openInputStream(uri)) {
+                if (probe != null && probe.available() > srcSize) srcSize = probe.available();
+            } catch (IOException ignored) { }
+        }
+        String srcName = displayName(c, uri);
+        String srcNameLower = srcName.toLowerCase(java.util.Locale.ROOT);
         Log.i("Import", "source: name=" + srcName + " size=" + srcSize + " free=" + games.getFreeSpace()
                 + " display=" + c.getContentResolver().getType(uri));
+        // An archive is an archive whatever its size or what the provider reports: say so up front
+        // (the 7.8 GB "(E)" zip going around was reported as "too small" by some pickers).
+        if (srcNameLower.endsWith(".zip") || srcNameLower.endsWith(".rar") || srcNameLower.endsWith(".7z")
+                || srcNameLower.endsWith(".001")) {
+            throw new NotAnIsoException(NotAnIsoException.Reason.ARCHIVE, srcName + " " + srcSize + " bytes");
+        }
         if (srcSize >= 0 && srcSize < 64L << 20) {
             throw new NotAnIsoException(
-                    srcName.endsWith(".xex") ? NotAnIsoException.Reason.SINGLE_FILE
+                    srcNameLower.endsWith(".xex") ? NotAnIsoException.Reason.SINGLE_FILE
                             : NotAnIsoException.Reason.TOO_SMALL,
                     srcSize + " bytes");
         }
