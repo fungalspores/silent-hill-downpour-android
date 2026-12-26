@@ -181,6 +181,9 @@ public class GameActivity extends SDLActivity {
         // what shaders wrote, only the CPU copy is skipped. Enable only if a game read goes stale.
         if (CvarsStore.get(this, "memexport_coherent", false)) args.add("--readback_memexport=true");
         args.add("--present_effect=" + CvarsStore.getStr(this, "present_effect", "bilinear"));
+        // Game language (Xbox 360 XLanguage id): the game ships eng/deu/fra/ita/esn/esm/prt localizations
+        // and picks one by this id; the launcher's own "Language" only changes the launcher UI.
+        args.add("--user_language=" + CvarsStore.getStr(this, "user_language", "1"));
         args.add("--async_shader_compilation=" + CvarsStore.get(this, "async_shaders", true));
         // Dynamic resolution (Bonfire DRS): the game renders below 1x at a percent chosen per
         // frame from the GPU time, between the floor and the top, to hold the target frame rate.

@@ -39,6 +39,8 @@
     <string name="import_err_no_game_in_folder">There is no default.xex in this folder (nor in any of its subfolders one level down). Pick the folder where default.xex and the SHGame folder sit together — for example the one you get after extracting the game with extract-xiso or Xbox 360 ISO Tools.</string>
 
     <string name="lang_title">Language</string>
+    <string name="game_language">🗣  Game language</string>
+    <string name="game_language_title">Game language (text and voice)</string>
     <string name="lang_system">System</string>
     <string name="ok">OK</string>
 

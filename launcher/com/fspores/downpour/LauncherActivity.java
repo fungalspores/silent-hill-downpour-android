@@ -16,6 +16,7 @@ import java.util.List;
 
 import com.fspores.downpour.core.GameData;
 import com.fspores.downpour.core.GameLocation;
+import com.fspores.downpour.core.CvarsStore;
 import com.fspores.downpour.core.LocaleHelper;
 import com.fspores.downpour.core.Log;
 import com.fspores.downpour.drivers.DriverRepository;
@@ -131,6 +132,7 @@ public class LauncherActivity extends LocaleHelper.LocalizedActivity {
         Ui.add(root, button(R.string.drivers, v -> startActivity(new Intent(this, DriverActivity.class))), 6);
         Ui.add(root, button(R.string.graphics, v -> startActivity(new Intent(this, GraphicsActivity.class))), 6);
         Ui.add(root, button(R.string.language, v -> pickLanguage()), 6);
+        Ui.add(root, button(R.string.game_language, v -> pickGameLanguage()), 6);
         Ui.add(root, button(R.string.achievements, v -> startActivity(new Intent(this, AchievementsActivity.class))), 6);
         Ui.add(root, button(R.string.game_location, v -> pickGameLocation()), 6);
         Ui.add(root, button(R.string.send_logs, v -> sendLogs()), 6);
@@ -298,6 +300,25 @@ public class LauncherActivity extends LocaleHelper.LocalizedActivity {
                     LocaleHelper.setSaved(this, tags[which]);
                     d.dismiss();
                     recreate();
+                })
+                .setPositiveButton(R.string.ok, null)
+                .show();
+    }
+
+    // ---- game language: the Xbox 360 language id the game reads (its own localizations) ----
+
+    private static final int[] GAME_LANG_IDS = {1, 3, 4, 5, 6, 10};
+    private static final String[] GAME_LANG_NATIVE = {"English", "Deutsch", "Français", "Español", "Italiano", "Português"};
+
+    private void pickGameLanguage() {
+        String cur = CvarsStore.getStr(this, "user_language", "1");
+        int checked = 0;
+        for (int i = 0; i < GAME_LANG_IDS.length; i++) if (Integer.toString(GAME_LANG_IDS[i]).equals(cur)) checked = i;
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.game_language_title)
+                .setSingleChoiceItems(GAME_LANG_NATIVE, checked, (d, which) -> {
+                    CvarsStore.setStr(this, "user_language", Integer.toString(GAME_LANG_IDS[which]));
+                    d.dismiss();
                 })
                 .setPositiveButton(R.string.ok, null)
                 .show();
