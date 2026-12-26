@@ -97,67 +97,184 @@ public class LauncherActivity extends LocaleHelper.LocalizedActivity {
     private void buildUi() {
         LinearLayout root = Ui.column(this);
 
-        TextView title = Ui.text(this, "SILENT HILL", 34, Ui.TEXT);
+        // header: title + version (the version line keeps the hidden 3-tap section)
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        LinearLayout headText = Ui.column(this);
+        TextView title = Ui.text(this, "SILENT HILL", 30, Ui.TEXT);
         title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        root.addView(title);
+        title.setLetterSpacing(0.04f);
+        headText.addView(title);
+        TextView sub = Ui.text(this, getString(R.string.subtitle), 13, Ui.ACCENT);
+        sub.setLetterSpacing(0.14f);
+        headText.addView(sub);
+        head.addView(headText, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        root.addView(head);
 
-        TextView sub = Ui.text(this, getString(R.string.subtitle), 14, Ui.ACCENT);
-        sub.setPadding(0, 0, 0, Ui.dp(this, 2));
-        root.addView(sub);
+        // hero card: status + PLAY
+        LinearLayout card = Ui.card(this);
+        Ui.rounded(card, Ui.CARD, 16, 0);
+        statusText = Ui.text(this, "", 14, Ui.TEXT);
+        card.addView(statusText);
+        playButton = Ui.button(this, getString(R.string.play), Ui.ACCENT, 17);
+        playButton.setTextColor(Color.WHITE);
+        playButton.setAllCaps(false);
+        playButton.setLetterSpacing(0.12f);
+        playButton.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        Ui.rounded(playButton, Ui.ACCENT, 14, 0);
+        playButton.setPadding(Ui.dp(this, 10), Ui.dp(this, 15), Ui.dp(this, 10), Ui.dp(this, 15));
+        playButton.setOnClickListener(v -> {
+            if (GameData.isReady(this)) startActivity(new Intent(this, GameActivity.class));
+        });
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        cp.topMargin = Ui.dp(this, 10);
+        card.addView(playButton, cp);
+        Ui.add(root, card, 12);
 
+        // the two ways to get the game in — side by side
+        LinearLayout imports = new LinearLayout(this);
+        imports.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        ip.topMargin = Ui.dp(this, 10);
+        root.addView(imports, ip);
+        View impIso = Ui.action(this, getString(R.string.import_iso_short), getString(R.string.import_iso_sub), v -> pickIso());
+        View impDir = Ui.action(this, getString(R.string.import_folder_short), getString(R.string.import_folder_sub), v -> pickFolder());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+        imports.addView(impIso, lp);
+        LinearLayout.LayoutParams rp2 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+        rp2.leftMargin = Ui.dp(this, 10);
+        imports.addView(impDir, rp2);
+
+        // everything else: a 3x2 grid of tiles with the current values
+        tileRow(root, 12,
+                tile("🛠", R.string.drivers, driverSummary(), v -> startActivity(new Intent(this, DriverActivity.class))),
+                tile("🎚", R.string.graphics, graphicsSummary(), v -> startActivity(new Intent(this, GraphicsActivity.class))),
+                tile("🗣", R.string.game_language, gameLanguageName(), v -> pickGameLanguage()));
+        tileRow(root, 10,
+                tile("🌐", R.string.language, launcherLanguageName(), v -> pickLanguage()),
+                tile("🏆", R.string.achievements, null, v -> startActivity(new Intent(this, AchievementsActivity.class))),
+                tile("📂", R.string.game_location, locationSummary(), v -> pickGameLocation()));
+        tileRow(root, 10,
+                tile("📤", R.string.send_logs_short, null, v -> sendLogs()),
+                tile("💬", R.string.telegram, null, v -> openUrl("https://t.me/FSpores")),
+                tile("💜", R.string.support_tile, null, v -> openUrl("https://web.tribute.tg/d/Wtb")));
+
+        // GPU line (the hint matters on Adreno 8xx / Mali)
+        String model = DriverRepository.gpuModel();
+        String hint = DriverRepository.gpuHintRes(this);
+        TextView gpu = Ui.note(this, getString(R.string.gpu, model != null ? model : getString(R.string.gpu_unknown))
+                + (hint != null ? "\n" + hint : ""));
+        gpu.setPadding(0, Ui.dp(this, 12), 0, 0);
+        root.addView(gpu);
+
+        // footer: the version line (keeps the hidden 3-tap section)
         String version = "";
         try {
             android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
             version = "v" + pi.versionName + " (" + getString(R.string.build_number, pi.getLongVersionCode()) + ")";
         } catch (Exception ignored) {
         }
-        root.addView(versionRow(version));
+        View vr = versionRow(version);
+        vr.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 4));
+        root.addView(vr);
 
-        // game card: status + PLAY
-        LinearLayout card = Ui.card(this);
-        Ui.add(root, card, 0);
-        statusText = Ui.text(this, "", 15, Ui.TEXT);
-        card.addView(statusText);
-        playButton = Ui.button(this, getString(R.string.play), Ui.ACCENT, 17);
-        playButton.setTextColor(Color.WHITE);
-        playButton.setPadding(Ui.dp(this, 10), Ui.dp(this, 11), Ui.dp(this, 10), Ui.dp(this, 11));
-        playButton.setOnClickListener(v -> {
-            if (GameData.isReady(this)) startActivity(new Intent(this, GameActivity.class));
-        });
-        Ui.add(card, playButton, 8);
+        Ui.showColumn(this, root, 18, 12, 18, 12);
+    }
 
-        // the other screens
-        Ui.add(root, button(R.string.import_iso, v -> pickIso()), 11);
-        Ui.add(root, button(R.string.import_folder, v -> pickFolder()), 11);
-        Ui.add(root, button(R.string.drivers, v -> startActivity(new Intent(this, DriverActivity.class))), 6);
-        Ui.add(root, button(R.string.graphics, v -> startActivity(new Intent(this, GraphicsActivity.class))), 6);
-        Ui.add(root, button(R.string.language, v -> pickLanguage()), 6);
-        Ui.add(root, button(R.string.game_language, v -> pickGameLanguage()), 6);
-        Ui.add(root, button(R.string.achievements, v -> startActivity(new Intent(this, AchievementsActivity.class))), 6);
-        Ui.add(root, button(R.string.game_location, v -> pickGameLocation()), 6);
-        Ui.add(root, button(R.string.send_logs, v -> sendLogs()), 6);
+    /** A grid row: three equal tiles with a gap; the row gets the given top margin. */
+    private LinearLayout tileRow(LinearLayout root, float topDp, View a, View b, View c) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rp.topMargin = Ui.dp(this, topDp);
+        root.addView(row, rp);
+        addTile(row, a, 0);
+        addTile(row, b, 10);
+        addTile(row, c, 10);
+        return row;
+    }
 
-        String model = DriverRepository.gpuModel();
-        String hint = DriverRepository.gpuHintRes(this);
-        TextView gpu = Ui.note(this, getString(R.string.gpu, model != null ? model : getString(R.string.gpu_unknown))
-                + (hint != null ? "\n" + hint : ""));
-        gpu.setPadding(0, Ui.dp(this, 11), 0, 0);
-        root.addView(gpu);
+    private void addTile(LinearLayout row, View t, float leftDp) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+        p.leftMargin = Ui.dp(this, leftDp);
+        row.addView(t, p);
+    }
 
-        // author / support line — small, tappable, out of the way
-        LinearLayout foot = new LinearLayout(this);
-        foot.setOrientation(LinearLayout.HORIZONTAL);
-        foot.setPadding(0, Ui.dp(this, 14), 0, 0);
-        root.addView(foot);
-        TextView tg = Ui.text(this, "💬 " + getString(R.string.made_by, "t.me/FSpores"), 12, LINK);
-        tg.setPadding(0, 0, Ui.dp(this, 13), 0);
-        tg.setOnClickListener(v -> openUrl("https://t.me/FSpores"));
-        foot.addView(tg);
-        TextView dn = Ui.text(this, "💜 " + getString(R.string.support), 12, DONATE);
-        dn.setOnClickListener(v -> openUrl("https://web.tribute.tg/d/Wtb"));
-        foot.addView(dn);
+    /** A square-ish tile: emoji icon on top, name, current value (dim) under it. */
+    private View tile(String icon, int nameRes, String value, View.OnClickListener l) {
+        LinearLayout t = Ui.column(this);
+        t.setGravity(android.view.Gravity.CENTER);
+        t.setPadding(Ui.dp(this, 6), Ui.dp(this, 14), Ui.dp(this, 6), Ui.dp(this, 12));
+        android.graphics.drawable.StateListDrawable st = new android.graphics.drawable.StateListDrawable();
+        st.addState(new int[]{android.R.attr.state_pressed}, tileDrawable(0xFF20202A));
+        st.addState(new int[]{}, tileDrawable(Ui.CARD));
+        t.setBackground(st);
+        t.setClickable(true);
+        t.setFocusable(true);
+        t.setOnClickListener(l);
+        TextView ic = Ui.text(this, icon, 24, Ui.TEXT);
+        ic.setGravity(android.view.Gravity.CENTER);
+        t.addView(ic);
+        TextView nm = Ui.text(this, getString(nameRes).replaceAll("^[^A-Za-zА-Яа-я]+", ""), 12, 0xFFCCCCCC);
+        nm.setGravity(android.view.Gravity.CENTER);
+        nm.setPadding(0, Ui.dp(this, 8), 0, 0);
+        nm.setMaxLines(2);
+        t.addView(nm);
+        if (value != null) {
+            TextView v = Ui.text(this, value, 11, Ui.DIM);
+            v.setGravity(android.view.Gravity.CENTER);
+            v.setPadding(0, Ui.dp(this, 3), 0, 0);
+            v.setMaxLines(1);
+            t.addView(v);
+        }
+        return t;
+    }
 
-        Ui.showColumn(this, root, 19, 14, 19, 19);
+    private android.graphics.drawable.GradientDrawable tileDrawable(int color) {
+        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+        d.setCornerRadius(Ui.dp(this, 14));
+        d.setColor(color);
+        return d;
+    }
+
+    // ---- tile summaries (what the tiles show as their current value) ----
+
+    private String driverSummary() {
+        String drv = new DriverRepository(this).activeDriverName();
+        return drv != null ? drv : getString(R.string.tile_system_vulkan);
+    }
+
+    private String graphicsSummary() {
+        String pe = CvarsStore.getStr(this, "present_effect", "bilinear");
+        String label = pe.equals("cas") ? "CAS" : pe.equals("sgsr") ? "SGSR" : "Bilinear";
+        String fps = CvarsStore.getStr(this, "target_fps", "30");
+        return label + " · " + fps;
+    }
+
+    private String gameLanguageName() {
+        String id = CvarsStore.getStr(this, "user_language", "1");
+        for (int i = 0; i < GAME_LANG_IDS.length; i++) {
+            if (Integer.toString(GAME_LANG_IDS[i]).equals(id)) return GAME_LANG_NATIVE[i];
+        }
+        return GAME_LANG_NATIVE[0];
+    }
+
+    private String launcherLanguageName() {
+        String tag = LocaleHelper.getSaved(this);
+        if (tag.isEmpty()) return getString(R.string.lang_system);
+        return "ru".equals(tag) ? "Русский" : tag.equals("en") ? "English" : tag;
+    }
+
+    private String locationSummary() {
+        File current = GameData.gameDir(this).getParentFile();
+        for (GameLocation.Volume v : GameLocation.volumes(this)) {
+            if (v.gamesDir.equals(current)) return v.removable ? getString(R.string.loc_sdcard) : getString(R.string.loc_internal);
+        }
+        return "";
     }
 
     // ---- hidden section: three taps on the version line open «Зелёные шкафчики» (ui.LockersSheet) ----

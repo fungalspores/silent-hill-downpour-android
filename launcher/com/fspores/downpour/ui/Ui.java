@@ -175,6 +175,56 @@ public final class Ui {
         return b;
     }
 
+    /** Rounded-rectangle background (optionally with a 1 dp stroke) for cards, tiles and buttons. */
+    public static void rounded(View v, int color, float radiusDp, int strokeColor) {
+        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+        d.setCornerRadius(dp(v.getContext(), radiusDp));
+        d.setColor(color);
+        if (strokeColor != 0) d.setStroke(dp(v.getContext(), 1), strokeColor);
+        v.setBackground(d);
+    }
+
+    /** A launcher "remote" button: rounded, 13 sp, two lines (title + dim subtitle when given). */
+    public static LinearLayout action(Context c, CharSequence title, CharSequence sub, View.OnClickListener l) {
+        LinearLayout b = column(c);
+        b.setGravity(android.view.Gravity.CENTER);
+        int pad = dp(c, 11);
+        b.setPadding(pad, dp(c, 10), pad, dp(c, 10));
+        rounded(b, 0xFF1F1F26, 13, 0xFF2A2A33);
+        TextView t = text(c, title, 13, TEXT);
+        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        t.setGravity(android.view.Gravity.CENTER);
+        b.addView(t);
+        if (sub != null) {
+            TextView s2 = text(c, sub, 11, DIM);
+            s2.setGravity(android.view.Gravity.CENTER);
+            s2.setPadding(0, dp(c, 3), 0, 0);
+            b.addView(s2);
+        }
+        android.graphics.drawable.StateListDrawable st = new android.graphics.drawable.StateListDrawable();
+        st.addState(new int[]{android.R.attr.state_pressed}, pressed(c, 0xFF2A2A33, 13));
+        st.addState(new int[]{}, roundedDrawable(c, 0xFF1F1F26, 13, 0xFF2A2A33));
+        b.setBackground(st);
+        b.setClickable(true);
+        b.setFocusable(true);
+        b.setOnClickListener(l);
+        return b;
+    }
+
+    private static android.graphics.drawable.GradientDrawable roundedDrawable(Context c, int color, float r, int stroke) {
+        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+        d.setCornerRadius(dp(c, r));
+        d.setColor(color);
+        if (stroke != 0) d.setStroke(dp(c, 1), stroke);
+        return d;
+    }
+
+    private static android.graphics.drawable.GradientDrawable pressed(Context c, int color, float r) {
+        android.graphics.drawable.GradientDrawable d = roundedDrawable(c, color, r, 0);
+        d.setAlpha(90);
+        return d;
+    }
+
     /** Adds a view to a vertical column, full width, with the given top margin in dp. */
     public static void add(LinearLayout root, View v, float topDp) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(

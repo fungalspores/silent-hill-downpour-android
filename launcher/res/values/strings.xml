@@ -10,6 +10,14 @@
     <string name="play">▶  PLAY</string>
     <string name="import_iso">⬇  Import ISO (Xbox 360)</string>
     <string name="import_folder">⬇  Import game folder (already extracted)</string>
+    <string name="import_iso_short">⬇ Import ISO</string>
+    <string name="import_iso_sub">redump disc image</string>
+    <string name="import_folder_short">📁 Import folder</string>
+    <string name="import_folder_sub">already extracted</string>
+    <string name="send_logs_short">📤 Logs</string>
+    <string name="telegram">Telegram</string>
+    <string name="support_tile">Support</string>
+    <string name="tile_system_vulkan">System Vulkan</string>
     <string name="drivers">🛠  Vulkan drivers</string>
     <string name="graphics">🎚  Graphics</string>
     <string name="language">🌐  Language</string>
